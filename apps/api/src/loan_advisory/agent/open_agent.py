@@ -93,6 +93,9 @@ class SentenceGate:
         for m in SENTENCE.finditer(self.buffer):
             sentence = m.group(0).strip()
             rest = self.buffer[m.end():]
+            if not re.search(r"\w", sentence):  # punctuation only: not a sentence, drop it and keep scanning
+                self.buffer = rest.lstrip()
+                continue
             if G.ungrounded_numbers(sentence, self.allowed):
                 continue  # grounded nowhere: hold it back, the final validation decides
             if G.leaked_terms(sentence):
