@@ -6,6 +6,10 @@ set -euo pipefail
 ROOT=${ROOT:-/data/home/saral}
 VOICE=${VOICE:-/data/home/voice}
 cd "$ROOT/apps/voice"
+# A restart must actually restart: end any worker that is still running, then say which code this one is.
+pkill -f "agent_worker.py start" 2>/dev/null || true
+sleep 2
+echo "saral voice worker code $(md5sum agent_worker.py caller_verification.py prompt_texts.py 2>/dev/null | md5sum | cut -c1-12) git $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || unknown)"
 merge_env() {
   "$ROOT/.venv/bin/python" - "$@" <<'PY'
 import sys

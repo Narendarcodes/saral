@@ -49,6 +49,25 @@ LITERACY_STYLE = {
 }
 LANG_NAME = {"en": "English", "hi": "Hindi (Devanagari)", "te": "Telugu"}
 
+# Voice callers are spoken to, not read: no markdown, a spoken word budget, and — for the
+# Indic locales — the code-mix the demographic actually speaks ("Telenglish"), not textbook
+# prose. The mix is tuned per literacy: simpler and more local for a first-time borrower.
+VOICE_LANG = {
+    "te": ("natural spoken Telugu mixed with everyday English finance words: Telugu script for the Telugu words, "
+           "and common terms like loan, EMI, income, credit score, bank kept in English, exactly the way a friendly "
+           "bank advisor in Telangana says them aloud. Never translate these finance terms into formal Telugu."),
+    "hi": ("natural spoken Hindi mixed with everyday English finance words: Devanagari for the Hindi words, and "
+           "common terms like loan, EMI, income, credit score, bank kept in English, exactly the way a friendly bank "
+           "advisor says them aloud. Never translate these finance terms into formal Hindi."),
+}
+VOICE_MIX = {
+    "low": "Favour the local language: short spoken sentences, one idea each, an English word only where no common local word exists.",
+    "medium": "",
+    "high": "You may lean on the precise English finance terms; keep the flow natural and spoken, never written-formal.",
+}
+VOICE_STYLE = (" The answer will be SPOKEN aloud: no markdown, no bullet symbols, no lists, no tables, "
+               "at most 70 words, natural spoken sentences.")
+
 TOOLS_SPEC = [
     {"type": "function", "function": {
         "name": "run_what_if",
@@ -327,8 +346,11 @@ class OpenAgent:
                         if isinstance(v, (int, float))}
         if summary:
             allowed |= set(G.numbers_in(json.dumps(summary, default=str)))
-        system = SYSTEM.format(lang=LANG_NAME.get(req.locale, "English"),
-                               style=LITERACY_STYLE.get(req.literacy, LITERACY_STYLE["medium"]),
+        lang_name, style = LANG_NAME.get(req.locale, "English"), LITERACY_STYLE.get(req.literacy, LITERACY_STYLE["medium"])
+        if req.channel == "voice":  # spoken to, not read: budget + the demographic code-mix
+            lang_name = VOICE_LANG.get(req.locale, lang_name)
+            style = " ".join(part for part in (style, VOICE_MIX.get(req.literacy, ""), VOICE_STYLE) if part)
+        system = SYSTEM.format(lang=lang_name, style=style,
                                context=json.dumps(self._context(req, record, summary, allowed),
                                                   ensure_ascii=False, indent=1))
         messages = [{"role": "system", "content": system}] + history
