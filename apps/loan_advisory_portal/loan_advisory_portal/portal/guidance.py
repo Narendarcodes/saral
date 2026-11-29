@@ -13,7 +13,6 @@ GUIDANCE = {
 		"title": "Draft",
 		"summary": "This application has not been submitted yet, so it has not been assessed.",
 		"next_steps": [
-			"Add at least one document.",
 			"Check the details and submit the application.",
 			"Withdraw it if you no longer need it.",
 		],

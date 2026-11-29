@@ -1,15 +1,13 @@
 {% extends "templates/portal/base.html" %}
 {% block page_content %}
-<div class="page-head page-head--art">
+<div class="page-head">
 	<div>
-		<h1>Your profile</h1>
-		<p>These details prefill new applications.</p>
+		<h1>Profile</h1>
 	</div>
 	<div class="stat">
 		<span class="stat__label">Completed</span>
 		<span class="stat__value" id="completion">—</span>
 	</div>
-	<img class="page-head__art" src="/assets/loan_advisory_portal/illustrations/profile-header.svg" alt="" width="160" height="120">
 </div>
 
 <form class="card" id="profile-form" novalidate>
@@ -23,14 +21,14 @@
 			<div class="field">
 				<label for="email">Email</label>
 				<input id="email" type="email" readonly data-source="email">
-				<p class="hint">Your email is your sign-in name. Ask your loan advisor to change it.</p>
+				<p class="hint">Ask your loan advisor to change it.</p>
 			</div>
 		</div>
 		<div class="grid-2">
 			<div class="field">
 				<label for="phone">Phone</label>
 				<input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="+91 98765 43210">
-				<p class="hint">Include the country code so we can reach you.</p>
+				<p class="hint">Include the country code.</p>
 			</div>
 			<div class="field">
 				<label for="employer">Employer</label>
@@ -105,13 +103,12 @@
 		<div class="stack">
 			<label class="check">
 				<input id="consent-terms" name="consent_terms" type="checkbox">
-				<span>I accept the terms of use for this portal.</span>
+				<span>I accept the <a href="/borrower/terms" target="_blank" rel="noopener">terms of use</a> for this portal.</span>
 			</label>
 			<label class="check">
 				<input id="consent-privacy" name="consent_privacy" type="checkbox">
-				<span>I have read the privacy notice and agree to my details being used to assess my applications.</span>
+				<span>I have read the <a href="/borrower/privacy" target="_blank" rel="noopener">privacy notice</a> and agree to my details being used to assess my applications.</span>
 			</label>
-			<p class="hint">Read the <a href="/borrower/terms" target="_blank" rel="noopener">terms of use</a> and the <a href="/borrower/privacy" target="_blank" rel="noopener">privacy notice</a>.</p>
 		</div>
 	</fieldset>
 

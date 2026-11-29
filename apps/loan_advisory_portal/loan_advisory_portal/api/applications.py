@@ -421,8 +421,6 @@ def submit_application(application: str) -> dict:
 	doc = frappe.get_doc("Loan Application", ref)
 	if doc.docstatus != 0:
 		raise Conflict(_("This application has already been submitted."))
-	if not doc.get("documents"):
-		raise Conflict(_("Attach at least one document before submitting."))
 
 	current_state = doc.get("custom_lifecycle_state") or "DRAFT"
 	try:
@@ -460,8 +458,6 @@ def resubmit_application(application: str, monthly_income=None, monthly_obligati
 		lifecycle.check_transition(current_state, "SUBMITTED")
 	except lifecycle.IllegalTransition:
 		raise Conflict(_("This application can no longer be resubmitted.")) from None
-	if not doc.get("documents"):
-		raise Conflict(_("Attach at least one document before submitting."))
 
 	income = _number(monthly_income, "monthly income")
 	obligations = _number(monthly_obligations, "monthly obligations")

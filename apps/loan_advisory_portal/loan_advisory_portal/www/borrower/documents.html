@@ -1,13 +1,10 @@
 {% extends "templates/portal/base.html" %}
 {% block title %}Documents{% endblock %}
 {% block page_content %}
-<div class="page-head page-head--art">
+<div class="page-head">
 	<div>
 		<h1>Documents</h1>
-		<p>A person reviews every document.</p>
-		<p><a class="small" href="/borrower">Back to applications</a></p>
 	</div>
-	<img class="page-head__art" src="/assets/loan_advisory_portal/illustrations/documents-header.svg" alt="" width="160" height="120">
 </div>
 
 {% if created %}
@@ -18,7 +15,7 @@
 </ol>
 <div class="alert alert--success" role="status">
 	<strong>Draft application created</strong>
-	<span>Add at least one document here, then open the application page to submit it for review.</span>
+	<span>Add at least one document, then open the application page to submit it.</span>
 </div>
 {% endif %}
 
@@ -48,7 +45,6 @@
 
 		<div class="card hidden" id="no-application">
 			<div class="empty">
-				<img class="empty__art" src="/assets/loan_advisory_portal/illustrations/empty-documents.svg" alt="" width="180" height="135">
 				<h2 id="no-app-title">Choose an application</h2>
 				<p id="no-app-text">Documents belong to a single application. Open one to add or review its documents.</p>
 				<div class="stack mt" id="application-choices"></div>
@@ -58,7 +54,6 @@
 		<section class="card hidden" id="upload-card" aria-labelledby="upload-heading">
 			<div class="card__head">
 				<h2 id="upload-heading">Add a document</h2>
-				<span class="small muted">Private to you and your advisor</span>
 			</div>
 			<form class="upload-form" id="upload-form" novalidate>
 				<div class="field">
@@ -66,7 +61,7 @@
 					<select id="doc-type" required>
 						<option value="">Loading document types</option>
 					</select>
-					<p class="hint">Choose the closest type. An advisor can reclassify it if needed.</p>
+					<p class="hint">Choose the closest type.</p>
 					<p class="error hidden" id="doc-type-error"></p>
 				</div>
 				<label class="dropzone" id="dropzone" for="doc-file" tabindex="0">
@@ -76,7 +71,6 @@
 					<input id="doc-file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
 				</label>
 				<p class="upload-status" id="upload-status" role="status" aria-live="polite">No file chosen</p>
-				<p class="small muted">Up to 12 documents. Stored privately, never used to train AI.</p>
 			</form>
 		</section>
 
@@ -87,11 +81,10 @@
 			</div>
 			<div class="alert alert--info hidden" id="locked-note" role="note">
 				<strong>Documents are locked</strong>
-				<span>This application has been submitted, so documents cannot be added or removed now.</span>
+				<span>Documents cannot be added or removed after submission.</span>
 			</div>
 			<div class="empty empty--compact hidden" id="doc-empty">
-				<img class="empty__art" src="/assets/loan_advisory_portal/illustrations/empty-documents.svg" alt="" width="180" height="135">
-				<p class="muted">No documents attached yet. Choose a document type and upload a file above.</p>
+				<p class="muted">No documents attached yet. Choose a type and upload a file above.</p>
 			</div>
 			<ul class="doc-list" id="doc-list"></ul>
 		</section>
@@ -127,7 +120,6 @@
 				<li>PDF, JPEG or PNG files, up to 10 MB</li>
 				<li>Submit from the application page</li>
 			</ul>
-			<p class="small muted mt">Documents cannot be added or removed after you submit.</p>
 		</div>
 
 		<div class="card card--tight hidden" id="handoff-card">
@@ -138,7 +130,7 @@
 
 		<div class="card card--tight">
 			<h2>Need another document?</h2>
-			<p class="small muted mt">Ask the assistant what a document type means, or contact your loan advisor through the help page.</p>
+			<p class="small muted mt">Ask the assistant what a document type means.</p>
 			<a class="small link-arrow" href="/borrower/assistant">Ask the assistant</a>
 		</div>
 	</aside>
@@ -147,7 +139,7 @@
 <dialog class="dialog" id="remove-dialog" aria-labelledby="remove-title">
 	<div class="dialog__body">
 		<h2 id="remove-title">Remove this document?</h2>
-		<p class="small muted" id="remove-text">The file will be deleted from this application. You can upload it again before you submit.</p>
+		<p class="small muted" id="remove-text">The file will be deleted from this application.</p>
 		<div class="dialog__actions">
 			<button type="button" class="btn btn--quiet" id="remove-cancel">Keep it</button>
 			<button type="button" class="btn btn--danger" id="remove-confirm">Remove document</button>

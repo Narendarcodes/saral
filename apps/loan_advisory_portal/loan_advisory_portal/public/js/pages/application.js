@@ -111,7 +111,7 @@
 		var host = document.getElementById("documents-summary");
 		if (!rows.length) {
 			host.innerHTML =
-				'<p class="small muted">No documents yet. Add at least one before you can submit.</p>';
+				'<p class="small muted">No documents yet. Documents are optional and can be added later from the Documents page.</p>';
 		} else {
 			var shown = rows
 				.slice(0, 4)
@@ -279,15 +279,16 @@
 		var assistant = "/borrower/assistant?application=" + encodeURIComponent(application.name);
 		var feedback = "/borrower/feedback?application=" + encodeURIComponent(application.name);
 		var documentsUrl = "/borrower/documents?name=" + encodeURIComponent(application.name);
-		var hasDocuments = (application.documents || []).length > 0;
 		var quiet = function (href, text) {
 			return '<a class="link-quiet" href="' + href + '">' + text + "</a>";
 		};
 		switch (lifecycle) {
 			case "DRAFT":
-				return hasDocuments
-					? '<button class="btn" type="button" id="submit-app">Submit application</button>' + quiet(documentsUrl, "Check documents")
-					: '<a class="btn" href="' + documentsUrl + '">Add documents to continue</a>';
+				// Documents are optional: a draft can be submitted without any.
+				return (
+					'<button class="btn" type="button" id="submit-app">Submit application</button>' +
+					quiet(documentsUrl, "Check documents")
+				);
 			case "INFO_REQUESTED":
 				// The coral action on this page is "Resubmit application" inside the form below; the
 				// jump link to that form is a ghost so the page keeps one primary.
@@ -319,15 +320,13 @@
 		if (lifecycle === "UNDER_REVIEW") lead = "Your details are being checked against the lending policy. Nothing is needed from you right now.";
 		if (lifecycle === "SUBMITTED") lead = "The checks are queued and run without any action from you.";
 		if (lifecycle === "DRAFT") {
-			var ready = (application.documents || []).length > 0;
+			// Documents are optional, so a draft is always ready to submit.
 			view = {
 				art: view.art,
 				badge: view.badge,
-				title: ready ? "Your application is ready to submit" : "Add a document before you submit",
+				title: "Your application is ready to submit",
 			};
-			lead = ready
-				? "It has not been assessed yet. Submitting sends it for the checks and fixes the loan request."
-				: "It has not been assessed yet. At least one document is needed before you can submit.";
+			lead = "It has not been assessed yet. Submitting sends it for the checks and fixes the loan request.";
 		}
 		// Plain words only: the record picks the summary and themes, never a number, cut-off or rule id.
 		var locale = (Portal.boot && Portal.boot.locale) || "en";

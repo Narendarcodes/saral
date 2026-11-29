@@ -14,7 +14,7 @@
 	var NEXT_STEP = {
 		DRAFT: {
 			title: "Finish your draft",
-			body: "Add at least one document, then submit the application for checks.",
+			body: "Documents are optional and can be added later from the Documents page.",
 			label: "Open application",
 		},
 		SUBMITTED: {
@@ -88,7 +88,6 @@
 			host.removeAttribute("aria-busy");
 			host.innerHTML =
 				'<div class="empty">' +
-				'<img class="empty__art" src="/assets/loan_advisory_portal/illustrations/empty-applications.svg" alt="" width="180" height="135">' +
 				"<h2>No applications yet</h2>" +
 				"<p>When you start an application it appears here, with its status, documents and the reasons behind any decision.</p>" +
 				'<a class="btn btn--ghost" href="/borrower/apply">Start an application</a>' + // page head holds the coral one

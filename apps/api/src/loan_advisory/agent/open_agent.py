@@ -433,5 +433,5 @@ def build_open_agent(offline: bool = True, policy_tools=None, profile=None) -> O
         tools = DecisionTools(store.reader(), InMemoryEvidenceSource(sink))
         return OpenAgent(tools, ChatLLM.from_env(), policy_tools=policy_tools, profile=profile)
     from loan_advisory.agent.runtime import build_live_agent
-    _agent, _store, _sink = build_live_agent(policy_tools=policy_tools, profile=profile)
+    _agent, _reader = build_live_agent(policy_tools=policy_tools, profile=profile)
     return OpenAgent(_agent.tools, _agent.llm, policy_tools=policy_tools, profile=profile)

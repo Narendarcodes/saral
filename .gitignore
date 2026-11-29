@@ -37,3 +37,7 @@ work/ocr_real/
 # Local credentials and lookup files (never commit)
 creds.json
 mapping.json
+
+# Machine-local secrets and deployment artifacts (never commit)
+config/agent.env
+infra/frappe/portal-assets-src/
