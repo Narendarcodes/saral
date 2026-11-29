@@ -2334,10 +2334,10 @@
 
 /* ======================================================================
    Messenger conversation surface (2026-11-29).
-   One centered column; the assistant answers sit directly on the page with
-   the avatar beside them (no card), the user's words stay in one soft
-   right-aligned bubble, and the composer is a single rounded pill with the
-   send button inside. These rules come last and supersede the card rules.
+   Match the parent demo's chat: both sides bubble — the assistant in a soft
+   grey bubble on the left, the user's words in the warm accent bubble on the
+   right — inside one centered column. The composer stays a rounded pill with
+   the send button inside, and a quiet caret marks live streaming text.
    ====================================================================== */
 
 .assistant .chat,
@@ -2348,42 +2348,43 @@
 }
 
 .assistant .log {
-	gap: 18px;
-	padding: 20px 2px 24px;
+	gap: 16px;
+	padding: 18px 2px 24px;
 }
 
-/* The assistant speaks on the page itself; only errors keep a tinted panel. */
+/* The assistant: a soft grey bubble on the left, avatar beside it. */
 .assistant .msg.bot {
-	gap: 12px;
+	gap: 10px;
 }
 
 .assistant .msg__avatar {
 	width: 30px;
 	height: 30px;
-	margin-top: 3px;
+	margin-top: 2px;
 }
 
 .assistant .msg.bot .msg__body {
-	background: none;
-	border: 0;
-	border-radius: 0;
-	box-shadow: none;
-	padding: 0;
+	background: var(--paper-2, #f2f4f7);
+	border: 1px solid var(--line);
+	border-radius: 16px 16px 16px 4px;
+	padding: 12px 16px;
 }
 
 .assistant .msg--error .msg__body {
 	background: var(--bad-soft);
-	border: 1px solid #ecc4bd;
-	border-radius: 16px;
-	padding: 12px 16px;
+	border-color: #ecc4bd;
+	color: var(--bad);
 }
 
-/* The user's words: one soft bubble on the right, like every messenger. */
+/* The user's words: the warm accent bubble on the right. */
 .assistant .msg.user {
 	max-width: min(78%, 560px);
 	padding: 10px 16px;
-	border-radius: 20px 20px 6px 20px;
+	border-radius: 16px 16px 4px 16px;
 	font-size: 0.95rem;
+	background: var(--peach-soft);
+	color: var(--ink);
+	border: 1px solid #f6d5ca;
 }
 
 /* A quiet caret while the answer streams in. */
