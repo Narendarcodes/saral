@@ -18,7 +18,7 @@ has started, 9 is an ordinary digit (a last-4 can start with 9). `0` during the 
 continues in the current language at once: it cuts the prompt that is playing (when the worker can interrupt it) and
 goes straight on; once the enter-digits prompt has started, 0 is an ordinary digit too. In the menu `*` picks
 Punjabi. The menu plays ONCE, then waits MENU_WAIT_S for a key; with no choice the call keeps its current language
-and goes on (no replay). Keys that mean nothing at that point (`#` anywhere, `*` and other digits during the
+and goes on (no replay). A key that means nothing at that point (`#` anywhere, or a stray digit in the
 greeting) are dropped.
 
 An unknown number (or no directory) gets the same en-IN greeting with the press-9 option, then the unknown-caller line
@@ -305,10 +305,12 @@ class KeypadCall:
 
     async def _speak_listening(self, key: str, wanted: Callable[[str], bool]) -> str | None:
         """Play prompt `key` while listening to the keypad. The first key for which `wanted` is true stops the prompt
-        (through the worker's `interrupt`, when given) and is returned; any other key is dropped. None when the prompt
-        played to its end without a wanted key."""
+        (through the worker's `interrupt`, when given) and is returned; a key that means nothing here is never
+        dropped: it is held while the prompt plays and put back when it ends, so the caller's loop can acknowledge
+        it (the invalid-key line). None when the prompt played to its end without a wanted key."""
         self.step += 1
         speech = asyncio.ensure_future(self._speak(key))
+        strays: list[str] = []
         try:
             while True:
                 getter = asyncio.ensure_future(self._keys.get())
@@ -323,6 +325,7 @@ class KeypadCall:
                                 log.warning("could not cut the prompt short")
                         await speech
                         return pressed
+                    strays.append(pressed)  # not wanted here: hold it, the caller's loop answers it
                     if not speech.done():
                         continue
                 else:
@@ -330,6 +333,8 @@ class KeypadCall:
                 await speech  # re-raises a failure of the prompt itself
                 return None
         finally:
+            for stray in strays:  # hand the stray keys back; nothing is dropped silently
+                self._keys.put_nowait(stray)
             if not speech.done():
                 speech.cancel()
 
@@ -344,6 +349,9 @@ class KeypadCall:
         loop = asyncio.get_running_loop()
         deadline = loop.time() + self.menu_wait_s
         while key is None or not wanted(key):
+            if key is not None:  # a key that means nothing here: say so, then listen afresh
+                await self._speak("invalid_key")
+                deadline = loop.time() + self.menu_wait_s
             key = await self._key_within(deadline - loop.time())
             if key is None:
                 log.info("language menu: no choice; keeping %s", self.language)
@@ -368,6 +376,9 @@ class KeypadCall:
         loop = asyncio.get_running_loop()
         deadline = loop.time() + self.window_s
         while key not in (LANGUAGE_KEY, CONTINUE_KEY):
+            if key is not None:  # a key that means nothing in the greeting: say so, then listen afresh
+                await self._speak("invalid_key")
+                deadline = loop.time() + self.window_s
             key = await self._key_within(deadline - loop.time())
             if key is None:
                 return

@@ -175,10 +175,10 @@ def test_menu_mapping_is_the_owner_design():
     assert cv.CONTINUE_KEY == "0" and cv.CONTINUE_KEY not in pt.LANGUAGE_BY_KEY
 
 
-def test_menu_hash_is_ignored_and_no_key_keeps_the_language_without_replay():
+def test_menu_hash_gets_the_invalid_line_and_keeps_the_language_without_replay():
     c = Caller(["9", "#", APP4])
     assert run(c) == cv.VERIFIED and c.v.language == "te-IN" and c.changes == []
-    assert c.spoken == ["greeting", cv.LANGUAGE_MENU, "enter", "verified"]
+    assert c.spoken == ["greeting", cv.LANGUAGE_MENU, "invalid_key", "enter", "verified"]
 
 
 def test_menu_no_key_keeps_the_current_language_without_replay():
@@ -372,10 +372,10 @@ def test_lockout_after_three_failures_and_stays_locked_without_replaying():
     assert run(c) == cv.LOCKED and not c.v.verified and c.spoken.count("locked") == 1  # not spoken again
 
 
-def test_hash_and_star_in_the_greeting_are_dropped():
+def test_hash_and_star_in_the_greeting_each_get_the_invalid_line():
     c = Caller(["#*", APP4])
     assert run(c) == cv.VERIFIED and c.v.language == "te-IN" and c.changes == []
-    assert c.spoken == ["greeting", "continue", "enter", "verified"]
+    assert c.spoken == ["greeting", "continue", "invalid_key", "invalid_key", "enter", "verified"]
 
 
 def test_zero_in_the_greeting_continues_and_is_then_an_ordinary_digit():
@@ -534,3 +534,22 @@ def test_greeting_offers_zero_to_continue_right_after_it():
     run(c)
     assert c.spoken[:2] == ["greeting", "continue"]
     assert "press zero" in pt.TEXT["en-IN"]["continue"]
+
+
+# ---------------------------------------------------------------------------- wrong keys acknowledged
+def test_a_stray_digit_in_the_greeting_window_gets_the_invalid_line_then_the_flow_continues():
+    """1 means nothing while the greeting window waits: the caller hears the invalid-key line,
+    then verification still works with the right digits (flow v2, no silent drop)."""
+    c = Caller([["1"], ["4", "7", "2", "9"]])
+    assert run(c) == cv.VERIFIED
+    assert "invalid_key" in c.spoken
+    assert c.spoken.index("invalid_key") > c.spoken.index("continue")
+    assert c.spoken[c.spoken.index("invalid_key") + 1:] == ["enter", "verified"]
+
+
+def test_a_stray_hash_in_the_language_menu_gets_the_invalid_line_and_keeps_the_language():
+    """# means nothing in the menu: the invalid-key line plays, the language stays as invited."""
+    c = Caller([["9"], ["#"], ["4", "7", "2", "9"]])
+    assert run(c) == cv.VERIFIED
+    assert "invalid_key" in c.spoken
+    assert c.langs[c.spoken.index("invalid_key")] == "te-IN"
