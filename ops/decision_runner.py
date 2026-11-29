@@ -16,6 +16,7 @@ Env (export from a 0600 file, never commit):
 from __future__ import annotations
 
 import argparse
+import re
 import json
 import os
 import sys
@@ -46,6 +47,10 @@ class UnfetchedScoreAsMissing:
         doc = dict(self.store.get(application_id))
         if doc.get("custom_credit_score_origin") == "NOT_FETCHED" and not doc.get("custom_credit_score"):
             doc["custom_credit_score"] = None
+        # Older seeded customers carry names with spaces ("CUS-TEST-001 - 1"), which no bureau accepts.
+        applicant = str(doc.get("applicant") or "")
+        if applicant and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", applicant):
+            doc["applicant"] = re.sub(r"[^A-Za-z0-9_-]+", "-", applicant).strip("-")
         return doc
 
 
@@ -64,6 +69,9 @@ def snapshot_from_record(rec: dict, evidence: str | None) -> dict:
     decision = rec.get("decision") or rec.get("outcome")
     values = (rec.get("inputs") or {}).get("values") or {}
     policy = rec.get("policy") or {}
+    # The snapshot's outcome uses the catalogue vocabulary, not the pipeline's decision label (D-04).
+    decision = {"APPROVED": "ELIGIBILITY_CONDITIONS_MET", "REJECTED": "DECLINE",
+                "INFO_REQUESTED": "MORE_INFORMATION_REQUIRED", "ERROR": "MANUAL_REVIEW"}.get(decision, decision)
     snap = {
         "loan_decision_evidence": evidence, "outcome": decision, "profile": "prototype_synthetic", "not_for_live_use": 1,
         "catalogue_version": policy.get("version") or "unknown", "catalogue_sha256": policy.get("policy_sha256"),

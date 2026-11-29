@@ -41,3 +41,4 @@ mapping.json
 # Machine-local secrets and deployment artifacts (never commit)
 config/agent.env
 infra/frappe/portal-assets-src/
+config/decision.env
