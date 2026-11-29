@@ -223,6 +223,23 @@
 	overflow-wrap: anywhere;
 }
 
+.assistant__actions {
+	display: flex;
+	align-items: center;
+	gap: var(--s3);
+}
+
+.assistant__call {
+	color: var(--ink-2);
+	font-size: 0.85rem;
+	text-decoration: none;
+}
+
+.assistant__call:hover {
+	color: var(--ink);
+	text-decoration: underline;
+}
+
 /* ---------- Small screens ---------- */
 
 @media (max-width: 640px) {

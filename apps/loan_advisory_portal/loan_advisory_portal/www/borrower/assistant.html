@@ -57,7 +57,10 @@
 			<b>{{ application.name }}</b>
 			<span class="badge {% if state == 'APPROVED' %}badge--ok{% elif state == 'REJECTED' %}badge--bad{% elif state == 'INFO_REQUESTED' or state == 'MANUAL_REVIEW' %}badge--warn{% elif state == 'SUBMITTED' or state == 'UNDER_REVIEW' %}badge--info{% else %}badge--neutral{% endif %}">{{ snapshot.title }}</span>
 		</div>
-		<button type="button" class="btn btn--ghost" id="assistant-new">New chat</button>
+		<div class="assistant__actions">
+			<a class="assistant__call" href="/borrower/call">Call Saral</a>
+			<button type="button" class="btn btn--ghost" id="assistant-new">New chat</button>
+		</div>
 	</header>
 
 	<section class="assistant" aria-label="Conversation">
