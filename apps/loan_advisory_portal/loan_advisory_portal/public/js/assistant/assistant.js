@@ -36036,11 +36036,39 @@ var qM = {
 	ERROR: {
 		label: "Check could not be completed",
 		tone: "warn"
+	},
+	COUNTER: {
+		label: "Smaller offer",
+		tone: "warn"
+	},
+	INFO_REQUESTED: {
+		label: "Details needed",
+		tone: "warn"
+	},
+	MANUAL_REVIEW: {
+		label: "Needs review",
+		tone: "warn"
+	},
+	ELIGIBILITY_CONDITIONS_MET: {
+		label: "Approved",
+		tone: "ok"
+	},
+	COUNTER_OFFER: {
+		label: "Smaller offer",
+		tone: "warn"
+	},
+	MORE_INFORMATION_REQUIRED: {
+		label: "Details needed",
+		tone: "warn"
+	},
+	DECLINE: {
+		label: "Not approved",
+		tone: "bad"
 	}
 };
 function JM(e) {
-	return e ? qM[e] ?? {
-		label: e,
+	return e ? qM[e.toUpperCase()] ?? {
+		label: "Decision recorded",
 		tone: "neutral"
 	} : {
 		label: "Not recorded",
@@ -37288,21 +37316,21 @@ function hP({ agent: e, isReady: t, application: n, state: r, onSessionExpired: 
 			/* @__PURE__ */ (0, z.jsxs)("div", {
 				className: "composer",
 				children: [
-					/* @__PURE__ */ (0, z.jsx)("div", {
-						className: "composer__tools",
-						children: /* @__PURE__ */ (0, z.jsx)("button", {
-							type: "button",
-							className: "chip chip--alt",
-							"aria-expanded": S,
-							disabled: re,
-							onClick: () => C((e) => !e),
-							children: "Try a what-if"
-						})
-					}),
 					/* @__PURE__ */ (0, z.jsxs)("form", {
 						className: "row composer__form",
 						onSubmit: N,
 						children: [
+							/* @__PURE__ */ (0, z.jsx)("div", {
+								className: "composer__tools",
+								children: /* @__PURE__ */ (0, z.jsx)("button", {
+									type: "button",
+									className: "chip chip--alt",
+									"aria-expanded": S,
+									disabled: re,
+									onClick: () => C((e) => !e),
+									children: "Try a what-if"
+								})
+							}),
 							/* @__PURE__ */ (0, z.jsx)("label", {
 								className: "sr-only",
 								htmlFor: "question",
@@ -37320,9 +37348,24 @@ function hP({ agent: e, isReady: t, application: n, state: r, onSessionExpired: 
 							}),
 							/* @__PURE__ */ (0, z.jsx)("button", {
 								type: "submit",
-								className: "btn",
+								className: "composer__send",
+								"aria-label": "Send your question",
 								disabled: re || !u.trim(),
-								children: f ? "Answering…" : "Send"
+								children: /* @__PURE__ */ (0, z.jsx)("svg", {
+									viewBox: "0 0 20 20",
+									width: "18",
+									height: "18",
+									"aria-hidden": "true",
+									focusable: "false",
+									children: /* @__PURE__ */ (0, z.jsx)("path", {
+										d: "M10 15.5V5.5M5.5 9.5 10 5l4.5 4.5",
+										fill: "none",
+										stroke: "currentColor",
+										strokeWidth: "1.8",
+										strokeLinecap: "round",
+										strokeLinejoin: "round"
+									})
+								})
 							})
 						]
 					}),

@@ -36,3 +36,26 @@ else:
 PYEOF
 
 echo "ensure complete"
+
+# 4. The agent's read identity: the chat dies with 403 on evidence reads if this user loses the
+#    Agent Integration role (a site rebuild re-creates users from the seed, which omits it).
+#    Re-assert it idempotently after any container/site rebuild.
+docker exec -i "$BACKEND" bash -c 'cat > /home/frappe/frappe-bench/apps/loan_advisory_portal/loan_advisory_portal/_ensure_agent_role.py' <<'PYEOF'
+import frappe
+
+def ensure():
+    user = "agent.service@example.invalid"
+    if frappe.db.exists("Has Role", {"parent": user, "role": "Agent Integration"}):
+        print("agent role ok")
+        return
+    doc = frappe.get_doc("User", user)
+    doc.append("roles", {"role": "Agent Integration"})
+    doc.flags.ignore_permissions = True
+    doc.save()
+    frappe.db.commit()
+    print("agent role fixed")
+PYEOF
+SITE=${SITE:-$(docker exec "$BACKEND" bash -c 'cat /home/frappe/frappe-bench/sites/currentsite.txt 2>/dev/null | head -1; ls /home/frappe/frappe-bench/sites/*/site_config.json 2>/dev/null | sed "s|.*/sites/||;s|/site_config.json||" | head -1')}
+[ -n "$SITE" ] || { echo 'no site name found; set SITE='; exit 1; }
+docker exec "$BACKEND" bench --site "$SITE" execute loan_advisory_portal._ensure_agent_role.ensure
+docker exec "$BACKEND" bash -c 'rm -f /home/frappe/frappe-bench/apps/loan_advisory_portal/loan_advisory_portal/_ensure_agent_role.py'
