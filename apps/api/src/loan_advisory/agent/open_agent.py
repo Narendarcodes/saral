@@ -218,6 +218,9 @@ class OpenAgent:
         with requests.post(f"{self.llm.base}/chat/completions", json=body, headers=headers,
                            timeout=max(5.0, deadline - time.perf_counter()), stream=True) as r:
             r.raise_for_status()
+            # The SSE content-type carries no charset; requests would then guess ISO-8859-1
+            # and mojibake every rupee sign, quote and dash in the model's answer. It is UTF-8.
+            r.encoding = "utf-8"
             for line in r.iter_lines(decode_unicode=True):
                 if not line or not line.startswith("data: "):
                     continue

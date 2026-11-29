@@ -223,6 +223,20 @@ class GraphLLM(llm.LLM):
         raise RuntimeError("generation is handled by the advisory graph in llm_node")
 
 
+def spoken_text(sentence: str) -> str:
+    """What Timbre hears: markdown emphasis never survives the trip to speech. The page
+    keeps the original answer (it renders markdown); only the synthesised text is cleaned."""
+    text = str(sentence)
+    text = re.sub(r"\*\*([^*]+)\*\*", r"\1", text)                # **bold**
+    text = re.sub(r"(?<!\w)\*([^*]+)\*(?!\w)", r"\1", text)        # *italic*
+    text = re.sub(r"__([^_]+)__", r"\1", text)                     # __bold__
+    text = text.replace("`", "")                                   # `code`
+    text = re.sub(r"^\s*#{1,6}\s*", "", text)                      # a leading heading marker
+    text = re.sub("[\u202f\u00a0\u2009]", " ", text)               # narrow spaces after a rupee sign
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
+
 class AdvisorAgent(Agent):
     def __init__(self, auth, locale: str, room: rtc.Room, turn: Turn, phone: PhoneCall | None = None,
                  prompts: ap.PromptStore | None = None, tone: ToneSession | None = None):
@@ -537,8 +551,9 @@ class AdvisorAgent(Agent):
         """Every chunk from llm_node is already a complete, guarded sentence: synthesize each one as soon as it
         arrives (no extra sentence buffering by the default tokenizer)."""
         tts_engine = self.session.tts
-        async for sentence in text:
-            if not sentence.strip():
+        async for raw_sentence in text:
+            sentence = spoken_text(raw_sentence)
+            if not sentence or not re.search(r"\w", sentence):
                 continue
             if self._gate_pending or self._auth_phase():  # auth phase: fixed lines are clips, never live synthesis
                 self._gate_pending = False
