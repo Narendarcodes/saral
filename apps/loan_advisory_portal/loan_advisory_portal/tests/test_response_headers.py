@@ -32,6 +32,15 @@ class ResponseHeadersTest(FrappeTestCase):
 		self.assertIn("default-src 'self'", csp)
 		self.assertIn("frame-ancestors 'self'", csp)
 		self.assertIn("object-src 'none'", csp)
+		connect_src = csp.split("connect-src", 1)[1].split(";", 1)[0]
+		# The voice media plane can run on the borrower's machine: keep localhost ws/http open,
+		# but never the bare ws:/http: schemes (which would allow any remote host).
+		sources = connect_src.split()
+		self.assertIn("ws://localhost:*", sources)
+		self.assertIn("http://localhost:*", sources)
+		self.assertIn("ws://127.0.0.1:*", sources)
+		self.assertNotIn("ws:", sources)
+		self.assertNotIn("http:", sources)
 		script_src = csp.split("script-src", 1)[1].split(";", 1)[0]
 		self.assertNotIn("'unsafe-inline'", script_src)
 		self.assertNotIn("'unsafe-eval'", script_src)
