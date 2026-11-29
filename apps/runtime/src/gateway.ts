@@ -224,6 +224,7 @@ export function createGateway(options: GatewayOptions) {
   const listener = createCopilotNodeListener({
     runtime,
     basePath,
+    mode: "single-route",
     cors: {
       origin: allowedOrigins,
       allowMethods: ["GET", "POST", "OPTIONS"],

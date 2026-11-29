@@ -265,7 +265,7 @@ class OpenAgent:
             pass
 
     # ------------------------------------------------------------------ the turn
-    def run(self, req: AgentRequest, session: Session, trace_context=None, on_sentence=None) -> AgentResponse:
+    def run(self, req: AgentRequest, session: Session, trace_context=None, on_sentence=None, on_stage=None) -> AgentResponse:
         t0 = time.perf_counter()
         deadline = t0 + 75.0
         llm_calls: list[dict] = []
@@ -290,6 +290,9 @@ class OpenAgent:
             self._audit(resp, req, llm_calls, flags)
             return resp
 
+        if on_stage is not None:
+            on_stage("load_evidence")
+
         # 2. load the whole file once (ownership re-checked inside every tool call)
         try:
             summary = self.tools.get_application_summary(req.application_ref, session) if req.application_ref else {}
@@ -305,6 +308,9 @@ class OpenAgent:
                                  error=str(exc)[:200])
             self._audit(resp, req, llm_calls, flags)
             return resp
+
+        if on_stage is not None:
+            on_stage("retrieve_policy")
 
         # 3. the tool loop, streamed
         history = self._recall(req.conversation_id) + [{"role": "user", "content": req.message}]
@@ -325,6 +331,8 @@ class OpenAgent:
         what_if_out, plan, handoff_ref, citations = None, None, None, []
         draft, guard_flags = None, []
         messages_now = list(messages)
+        if on_stage is not None:
+            on_stage("compose")
 
         for _round in range(MAX_TOOL_ROUNDS + 1):
             if time.perf_counter() > deadline - 2.0:

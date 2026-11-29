@@ -315,7 +315,8 @@ def test_page_imports_the_livekit_client_the_portal_already_ships():
 
 def test_assistant_call_saral_line_opens_the_web_phone():
     html = (PORTAL / "www" / "borrower" / "assistant.html").read_text(encoding="utf-8")
-    assert '<a class="assistant__call" href="/borrower/call">Call Saral</a>' in html
+    assert '<a class="callsaral__link" href="/borrower/call">Call Saral</a>' in html
+    assert 'or dial <a href="tel:{{ call_saral.tel }}">{{ call_saral.display }}</a>' in html
 
 
 # ------------------------------------------------------------------------------------------------ seed directory

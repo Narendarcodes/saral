@@ -34,6 +34,7 @@
 			<a class="row row--between" href="/borrower/assistant?application={{ item.name | urlencode }}">
 				<span>
 					<b>{{ item.name }}</b>
+					<span class="small muted"> · {{ item.purpose or "No purpose recorded" }}</span>
 				</span>
 				<span class="badge badge--neutral">{{ item.lifecycle_label }}</span>
 			</a>
@@ -52,28 +53,38 @@
 {% else %}
 {% set state = snapshot.lifecycle %}
 <div class="workspace">
-	<header class="assistant__head">
-		<div class="assistant__subject">
-			<b>{{ application.name }}</b>
-			<span class="badge {% if state == 'APPROVED' %}badge--ok{% elif state == 'REJECTED' %}badge--bad{% elif state == 'INFO_REQUESTED' or state == 'MANUAL_REVIEW' %}badge--warn{% elif state == 'SUBMITTED' or state == 'UNDER_REVIEW' %}badge--info{% else %}badge--neutral{% endif %}">{{ snapshot.title }}</span>
+	<header class="workspace__head">
+		<div class="workspace__title">
+			<h1>Ask about this decision</h1>
+			<a class="small workspace__help" href="/borrower/help#assistant">How the assistant works</a>
 		</div>
-		<div class="assistant__actions">
-			<a class="assistant__call" href="/borrower/call">Call Saral</a>
-			<button type="button" class="btn btn--ghost" id="assistant-new">New chat</button>
-		</div>
+		<p class="callsaral">
+			<a class="callsaral__link" href="/borrower/call">Call Saral</a>
+			<span class="small muted">{% if call_saral %}or dial <a href="tel:{{ call_saral.tel }}">{{ call_saral.display }}</a>. {% endif %}Press 9 to change language, then key the last 4 digits of your application number.</span>
+		</p>
+		<section class="appstrip" aria-label="This application">
+			<dl class="appstrip__facts">
+				<div><dt>Application</dt><dd>{{ application.name }}</dd></div>
+				<div class="appstrip__minor"><dt>Amount</dt><dd>₹{{ "{:,.0f}".format(application.loan_amount or 0) }}</dd></div>
+				<div class="appstrip__minor"><dt>Tenure</dt><dd>{{ application.repayment_periods }} months</dd></div>
+				<div class="appstrip__minor"><dt>Purpose</dt><dd>{{ application.get("custom_loan_purpose") or "Not recorded" }}</dd></div>
+				<div><dt>Recorded outcome</dt><dd><span class="badge {% if state == 'APPROVED' %}badge--ok{% elif state == 'REJECTED' %}badge--bad{% elif state == 'INFO_REQUESTED' or state == 'MANUAL_REVIEW' %}badge--warn{% elif state == 'SUBMITTED' or state == 'UNDER_REVIEW' %}badge--info{% else %}badge--neutral{% endif %}">{{ snapshot.title }}</span></dd></div>
+			</dl>
+			<p class="appstrip__links">
+				<a href="/borrower/application?name={{ application.name | urlencode }}">Open the decision</a>
+				<a href="/borrower/documents?name={{ application.name | urlencode }}">Documents</a>
+			</p>
+		</section>
 	</header>
 
-	<section class="assistant" aria-label="Conversation">
-		<div class="assistant__log" id="assistant-log" role="log" aria-live="polite"></div>
-		<form class="assistant__composer" id="assistant-form">
-			<label class="sr-only" for="assistant-input">Ask the assistant</label>
-			<textarea id="assistant-input" rows="1" placeholder="Ask about this application" autocomplete="off"></textarea>
-			<button type="submit" class="btn" id="assistant-send" disabled>Send</button>
-		</form>
+	<section class="assistant workspace__body" aria-label="Conversation">
+		<div class="assistant__body" id="assistant-root">
+			<p class="muted small">Loading…</p>
+		</div>
 		<noscript>
 			<div class="alert alert--warn" role="status">
 				<strong>JavaScript is off</strong>
-				<span>The assistant needs JavaScript; your decision is still on the application page.</span>
+				<span>The assistant needs JavaScript. Your decision and its reasons are still available on the application page.</span>
 			</div>
 		</noscript>
 	</section>
