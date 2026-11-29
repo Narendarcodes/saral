@@ -48,9 +48,9 @@ def test_the_guard_catches_jargon():
     assert not WORDS.search(visible_text('<script>const agent = 1;</script><a href="/api/x" class="agent">Help</a>'))
 
 
-def test_the_shell_carries_no_tagline():
+def test_one_trust_line_in_the_shell():
     base = (PORTAL / "templates" / "portal" / "base.html").read_text(encoding="utf-8")
-    assert "Understand your loan decision. A person decides." not in visible_text(base)
+    assert visible_text(base).count("Understand your loan decision. A person decides.") == 1
     repeats = re.compile(r"never decides|a lender decides|never approves|explains; it", re.I)
     for path in TEMPLATES:
         assert not repeats.search(visible_text(path.read_text(encoding="utf-8"))), path.name

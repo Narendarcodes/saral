@@ -13,6 +13,7 @@
 
 {% if not product %}
 <div class="card empty">
+	<img class="empty__art" src="/assets/loan_advisory_portal/illustrations/service-unavailable.svg" alt="" width="180" height="135">
 	<h2>No lending product is available right now</h2>
 	<p>An estimate needs a current product rate. Ask your loan advisor when applications can be started again.</p>
 	<a class="btn btn--ghost" href="/borrower/help">Read the help page</a>
@@ -20,8 +21,8 @@
 {% else %}
 
 <div class="alert alert--info" role="note">
-	<strong>Indicative check only</strong>
-	<span>It does not check your credit file or promise a loan.</span>
+	<strong>What this check does</strong>
+	<span>It uses only the details you enter here. It does not check your credit file, does not ask for Aadhaar or PAN, and does not promise a loan. A formal application is assessed separately.</span>
 </div>
 
 <div class="eligibility mt">
@@ -116,6 +117,7 @@
 					<p class="error hidden" id="el-obligations-error">Enter a whole amount of 0 or more.</p>
 				</div>
 			</div>
+			<p class="tiny muted">Why we ask: these two figures decide how much of a monthly repayment the estimate can support. They are not shared with anyone from this page.</p>
 		</section>
 
 		<div class="form-actions">
@@ -133,10 +135,11 @@
 		</div>
 		<div class="result-card" id="result-panel" aria-live="polite">
 			<div class="result-head">
+				<img class="result-head__art" src="/assets/loan_advisory_portal/illustrations/eligibility.svg" alt="" width="120" height="90">
 				<div class="result-head__text">
 					<p class="result-head__status"><span class="badge badge--neutral">Not calculated yet</span></p>
-					<h2>Your estimate</h2>
-					<p class="small muted">Fill in the three sections, then choose Estimate eligibility.</p>
+					<h2>Your estimate appears here</h2>
+					<p class="small muted">Fill in the three sections and choose Estimate eligibility. You can change any answer and recalculate.</p>
 				</div>
 			</div>
 			<section class="result-section">
@@ -148,7 +151,7 @@
 					<li>The current product rate</li>
 				</ul>
 			</section>
-			<p class="result-note">This is not an approval and does not check your credit file.</p>
+			<p class="result-note">This is not an approval. It does not check your credit file, ask for identity numbers or run a credit bureau enquiry.</p>
 		</div>
 	</aside>
 </div>

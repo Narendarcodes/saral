@@ -1,9 +1,11 @@
 {% extends "templates/portal/base.html" %}
 {% block page_content %}
-<div class="page-head">
+<div class="page-head page-head--art">
 	<div>
 		<h1>Help</h1>
+		<p>Your loan advisor remains the person to ask about your loan.</p>
 	</div>
+	<img class="page-head__art" src="/assets/loan_advisory_portal/illustrations/help-header.svg" alt="" width="160" height="120">
 </div>
 
 <div class="grid-2">
@@ -36,17 +38,17 @@
 		<div class="card__head">
 			<h2 id="assistant-heading">The assistant</h2>
 		</div>
-		<p class="small">The assistant explains the recorded decision and answers questions about the lending policy. It cannot approve, reject, change or promise anything.</p>
-		<p class="small">Raw identity numbers and the contents of your documents are not shared with it.</p>
-		<p class="small">Each application has its own conversation.</p>
+		<p class="small">The assistant explains the decision recorded for one application, answers questions about the lending policy with sources, and can re-check “what if” figures as a simulation. It cannot approve, reject, change or promise anything. Every simulated result is labelled as a what-if and is not a decision on your application.</p>
+		<p class="small">Answers use the decision record for your application and the lender’s policy documents. Raw identity numbers and the contents of your documents are not shared with it.</p>
+		<p class="small">Conversations are stored against your account and the application you are viewing. Each application has its own conversation; opening another application does not carry the first one’s history across.</p>
 	</section>
 
 	<section class="card mt" aria-labelledby="voice-heading">
 		<div class="card__head">
 			<h2 id="voice-heading">Voice sessions</h2>
 		</div>
-		<p class="small">A voice session needs your agreement to the voice notice before it starts, and is limited to about ten minutes.</p>
-		<p class="small">The transcript is shown during the call and is not added to your stored conversation.</p>
+		<p class="small">Voice mode asks for the microphone and for your agreement to the voice notice before a session starts. The session is limited to about ten minutes; when it expires, start a new one. You can mute the microphone, hide or clear the transcript, or end the session at any time.</p>
+		<p class="small">Speech is processed on the team’s server to produce the reply. The transcript is shown on screen during the call and is not added to your stored conversation. The session records that consent was given and when, not the audio.</p>
 	</section>
 
 	<section class="card mt" aria-labelledby="account-heading">
@@ -62,6 +64,12 @@
 		</ul>
 	</section>
 
+	<section class="card mt" id="illustrations" aria-labelledby="illustrations-heading">
+		<div class="card__head">
+			<h2 id="illustrations-heading">About the illustrations</h2>
+		</div>
+		<p class="small">Illustrations: <a href="https://www.openpeeps.com/" rel="noopener">Open Peeps</a> by Pablo Stanley, <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">CC0</a>. The figures are used as drawn; the coral props and backgrounds were added for Saral.</p>
+	</section>
 </div>
 
 <p class="small muted mt">

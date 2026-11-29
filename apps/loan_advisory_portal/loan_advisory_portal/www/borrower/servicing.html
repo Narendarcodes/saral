@@ -2,15 +2,17 @@
 {% block title %}Repayments{% endblock %}
 {% block page_content %}
 {% if boot.get("demo") %}
-<p class="preview-bar" role="note"><strong>Preview mode:</strong> sample schedule only. No payment can be taken or confirmed.</p>
+<p class="preview-bar" role="note"><strong>Preview mode:</strong> sample schedule only, and nothing here takes or confirms a payment.</p>
 
-<div class="page-head mt">
+<div class="page-head page-head--art mt">
 	<div>
 		<h1>Your current loan</h1>
+		<p>Track what is outstanding and what is due next.</p>
 	</div>
 	<div class="page-head__actions">
 		<a class="btn btn--ghost" href="/borrower">Back to applications</a>
 	</div>
+	<img class="page-head__art" src="/assets/loan_advisory_portal/illustrations/repayments.svg" alt="" width="160" height="120">
 </div>
 
 <div class="servicing mt">
@@ -43,6 +45,7 @@
 				<div class="progress__bar" style="width:16%"></div>
 			</div>
 			<div class="card__foot">
+				<span class="small muted">16% of the principal has been repaid in this fixture.</span>
 				<span class="badge badge--neutral">Preview only</span>
 			</div>
 		</section>
@@ -94,7 +97,8 @@
 
 		<section class="card">
 			<h2>How payments would work</h2>
-			<p class="small muted mt">To make a payment, speak to your loan advisor. Do not transfer funds based on this preview.</p>
+			<p class="small muted mt">In a live account this page would show the amount due, the payment date and a receipt for each successful payment. This build has no payment gateway, no mandate and no receipt engine, so it cannot take money or confirm that a payment arrived.</p>
+			<p class="small muted mt">If you need to make a payment, speak to your loan advisor. Do not transfer funds based on this preview.</p>
 		</section>
 	</div>
 
@@ -122,7 +126,7 @@
 
 		<section class="card">
 			<h2>Need help with a payment?</h2>
-			<p class="small muted mt">Ask the assistant what an instalment includes, or send feedback if something looks wrong.</p>
+			<p class="small muted mt">Ask the assistant what an instalment includes, or send feedback if something looks wrong. A person reads feedback.</p>
 			<a class="btn btn--quiet btn--sm mt" href="/borrower/assistant">Ask the assistant</a>
 			<a class="btn btn--quiet btn--sm" href="/borrower/feedback">Send feedback</a>
 		</section>
@@ -137,8 +141,10 @@
 </div>
 
 <div class="card empty">
+	<img class="empty__art" src="/assets/loan_advisory_portal/illustrations/repayments-empty.svg" alt="" width="180" height="135">
 	<h2>Repayments are not open yet</h2>
-	<p>No payment system is connected, so nothing can be paid or confirmed here.</p>
+	<p>This portal does not hold a loan for your account, and no payment system is connected. Nothing can be paid or confirmed here.</p>
+	<p class="small muted mt">Your loan advisor can share the current schedule and payment instructions. Do not send money based on this page alone.</p>
 	<a class="btn btn--ghost mt" href="/borrower/help">Read the help page</a>
 </div>
 {% endif %}

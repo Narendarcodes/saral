@@ -1,27 +1,57 @@
 {% extends "templates/portal/base.html" %}
 {% block title %}Identity check{% endblock %}
 {% block page_content %}
-<div class="page-head">
+<div class="page-head page-head--art">
 	<div>
-		<h1>Identity check</h1>
-		<p>A failed check does not reject your application.</p>
+		<h1>Confirm who you are</h1>
+		<p>Identity checks protect you and meet lending rules. They are separate from the loan decision: a check that fails does not reject your application.</p>
 	</div>
+	<div class="page-head__actions">
+		<a class="btn btn--quiet" href="/borrower/help">How this works</a>
+	</div>
+	<img class="page-head__art" src="/assets/loan_advisory_portal/illustrations/kyc.svg" alt="" width="160" height="120">
 </div>
 
 {% if boot.get("demo") %}
-<p class="preview-bar mt" role="note"><strong>Preview mode:</strong> use sample values, not your real numbers.</p>
+<p class="preview-bar mt" role="note"><strong>Preview mode:</strong> nothing is checked or sent, so use sample values, not your real numbers.</p>
 {% else %}
 <div class="alert alert--info" role="note">
 	<strong>Online identity checks are not open yet</strong>
-	<span>Your loan advisor will arrange identity verification with you.</span>
+	<span>Your loan advisor will arrange identity verification with you. You do not need to enter any identity numbers on this page.</span>
 </div>
 {% endif %}
 
 <div class="kyc mt">
 	<div class="kyc__intro">
 		<div class="card card--tight">
+			<h2>Why we ask</h2>
+			{% if boot.get("demo") %}
+			<p class="small muted mt">Lenders must confirm who is applying. Use sample values only. This preview stores nothing.</p>
+			{% else %}
+			<p class="small muted mt">Lenders must confirm who is applying. Your loan advisor will arrange identity verification with you.</p>
+			{% endif %}
+		</div>
+		<div class="card card--tight">
+			{% if boot.get("demo") %}
+			<h2>What the preview uses</h2>
+			<ul class="plain-list mt">
+				<li>A sample PAN, if you want to try one</li>
+				<li>Sample last 4 digits of an Aadhaar</li>
+				<li>A face check, shown but not connected</li>
+			</ul>
+			{% else %}
 			<h2>What happens next</h2>
-			<p class="small muted mt">Your loan advisor will arrange identity verification with you through a secure channel.</p>
+			<ol class="plain-list mt">
+				<li>Your loan advisor tells you which documents are needed.</li>
+				<li>You share them through a secure channel, not this page.</li>
+				<li>A person reviews them, and a failed check is not a rejection by itself.</li>
+			</ol>
+			<p class="small muted mt">This portal does not ask for your PAN, your Aadhaar number or a face scan.</p>
+			{% endif %}
+		</div>
+		<div class="alert alert--info">
+			<strong>A failed check is not a rejection</strong>
+			<span>If a document cannot be read, you will be asked for another copy or a person will review your file. The identity check does not decide the loan by itself.</span>
 		</div>
 	</div>
 
@@ -40,7 +70,7 @@
 				<h2>Preview the check</h2>
 				<span class="badge badge--warn">Preview</span>
 			</div>
-			<p class="small muted">Enter sample values to see how masking works. Nothing is submitted or stored.</p>
+			<p class="small muted">Enter sample values to see how masking and the steps work. Nothing is submitted, stored or verified.</p>
 
 			<section class="kyc-step mt" id="kyc-pan">
 				<div class="kyc-step__head">
@@ -53,7 +83,7 @@
 				<div class="field">
 					<label for="kyc-pan-input">Sample PAN</label>
 					<input id="kyc-pan-input" type="text" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE1234F">
-					<p class="hint">This value stays in this browser tab.</p>
+					<p class="hint">Letters and numbers only. This value stays in this browser tab.</p>
 					<p class="error hidden" id="kyc-pan-error"></p>
 				</div>
 				<div class="masked-preview"><span>Masked preview</span><span id="kyc-pan-mask">Not entered</span></div>
@@ -70,7 +100,7 @@
 				<div class="field">
 					<label for="kyc-aadhaar-input">Last 4 digits of your Aadhaar</label>
 					<input id="kyc-aadhaar-input" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234">
-					<p class="hint">Nothing is sent to an identity service.</p>
+					<p class="hint">Use a sample here. Nothing is sent to an identity service.</p>
 					<p class="error hidden" id="kyc-aadhaar-error"></p>
 				</div>
 				<div class="masked-preview"><span>Masked preview</span><span id="kyc-aadhaar-mask">Not entered</span></div>
@@ -98,7 +128,7 @@
 			</div>
 			<div class="alert alert--success hidden mt" id="kyc-finished" role="status">
 				<strong>Preview finished</strong>
-				<span>Nothing was verified and nothing was saved.</span>
+				<span>Nothing was verified and nothing was saved. In a live deployment, a failed check would ask for another document or a manual review; it would not reject the application by itself.</span>
 			</div>
 		</form>
 		{% endif %}
@@ -128,12 +158,13 @@
 
 		<div class="card card--tight">
 			<h2>What is stored</h2>
-			<p class="small muted mt">Full identity numbers are never written to this portal, its logs or the assistant.</p>
+			<p class="small muted mt">Only the result of a real check and a masked reference would be stored. Full identity numbers are never written to this portal, its logs or the assistant.</p>
+			<p class="small muted mt">Documents you upload in the document workspace are stored privately and reviewed by a person.</p>
 		</div>
 
 		<div class="card card--tight">
 			<h2>Need help?</h2>
-			<p class="small muted mt">If a check cannot be completed, contact your loan advisor.</p>
+			<p class="small muted mt">If a document was rejected or you cannot complete a check, contact your loan advisor. You can also read the help page.</p>
 			<a class="small link-arrow" href="/borrower/help">Read the help page</a>
 		</div>
 	</aside>

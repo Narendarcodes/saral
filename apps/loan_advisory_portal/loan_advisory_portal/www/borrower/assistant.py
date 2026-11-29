@@ -45,8 +45,8 @@ def get_context(context):
 		context["applications"] = rows
 		return context
 
-	# The page's header repeats only the outcome badge; the application page owns the details.
-	# The chat context never receives identity documents or masked numbers, only decision data.
+	# The page's context rail repeats only what the application page already shows. It never
+	# receives identity documents or masked numbers, so the island's context stays decision-only.
 	state = application.get("custom_lifecycle_state") or "DRAFT"
 	state_guidance = guidance.for_state(state)
 	decision = applications_api.get_decision(application.name)
@@ -59,8 +59,8 @@ def get_context(context):
 		else "No assessment recorded",
 	}
 
-	# The same translation `agent_turn` applies to the profile values, so the page's note and
-	# the assertion agree. The chat never sends either value itself.
+	# The same translation `mint_assertion` applies to the profile values, so the page's note and
+	# the assertion agree. The island never sends either value itself.
 	preferences = assertion.preferences(context["borrower"].literacy, context["borrower"].locale)
 	context["assistant"] = {
 		"application": application.name,
@@ -72,6 +72,7 @@ def get_context(context):
 		"locale": preferences["locale"],
 		"voice": {"enabled": _voice_configured(), "consent_version": livekit_token.CONSENT_VERSION},
 	}
+	context["call_saral"] = _call_saral()
 	return context
 
 

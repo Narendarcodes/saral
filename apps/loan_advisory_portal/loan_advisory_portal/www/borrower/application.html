@@ -7,7 +7,7 @@
 <div class="page-head">
 	<div>
 		<p class="tiny"><a href="/borrower">← All applications</a></p>
-		<h1 id="app-title">Application</h1>
+		<h1 id="app-title">Your application</h1>
 		<p id="app-purpose"><span class="skeleton skeleton--line skeleton--w40" aria-hidden="true"></span></p>
 		<p class="app-meta" id="app-meta"></p>
 	</div>
@@ -83,7 +83,7 @@
 				<span class="skeleton skeleton--row" aria-hidden="true"></span>
 			</div>
 			<div class="card__foot">
-				<span class="small muted" id="documents-note">Editable while the application is a draft.</span>
+				<span class="small muted" id="documents-note">Documents can be changed while the application is a draft.</span>
 				<a class="btn btn--ghost btn--sm" id="documents-link" href="/borrower/documents?name={{ application.name | urlencode }}">Open document workspace</a>
 			</div>
 		</section>
@@ -115,13 +115,13 @@
 		{% set decided = application.custom_lifecycle_state in ("APPROVED", "REJECTED", "MANUAL_REVIEW") %}
 		<section class="card">
 			<h2>{{ "Understand this decision" if decided else "Ask about this application" }}</h2>
-			<p class="small muted mt">{{ "Ask why this was decided, or what to fix." if decided else "Ask what happens next." }}</p>
+			<p class="small muted mt">{{ "Ask why this was decided, what to fix, or try a what-if." if decided else "Ask what happens next and what the lender will check." }}</p>
 			<a class="btn btn--ghost btn--sm mt" href="/borrower/assistant?application={{ application.name | urlencode }}">Ask the assistant</a>
 		</section>
 
 		<section class="card">
 			<h2>Need a person?</h2>
-			<p class="small muted mt">Ask for a human review or tell us what was unclear.</p>
+			<p class="small muted mt">Ask for a human review or tell us what was unclear. The help page explains how decisions are made.</p>
 			<p class="mt"><a class="btn btn--quiet btn--sm" href="/borrower/feedback?application={{ application.name | urlencode }}">Send feedback</a><a class="btn btn--quiet btn--sm" href="/borrower/help">How decisions work</a></p>
 		</section>
 	</aside>
@@ -130,7 +130,7 @@
 <dialog class="dialog" id="withdraw-dialog" aria-labelledby="withdraw-title">
 	<div class="dialog__body">
 		<h2 id="withdraw-title">Withdraw this application?</h2>
-		<p class="small muted">Withdrawing closes this application for good.</p>
+		<p class="small muted">Withdrawing closes this application. You can start a new one at any time, but this one cannot be reopened.</p>
 		<div class="dialog__actions">
 			<button type="button" class="btn btn--quiet" id="withdraw-cancel">Keep application</button>
 			<button type="button" class="btn btn--danger" id="withdraw-confirm">Withdraw application</button>

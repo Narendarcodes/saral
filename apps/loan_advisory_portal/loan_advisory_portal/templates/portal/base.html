@@ -26,13 +26,17 @@
 {%- macro footer_block() -%}
 <footer class="site-footer">
 	<div class="site-footer__inner">
-		<nav class="site-footer__links" aria-label="Help and notices">
-			<a href="/borrower/help"{% if active_page == "help" %} aria-current="page"{% endif %}>Help</a>
-			<a href="/borrower/products"{% if active_page == "products" %} aria-current="page"{% endif %}>Loan products</a>
-			<a href="/borrower/terms"{% if active_page == "terms" %} aria-current="page"{% endif %}>Terms</a>
-			<a href="/borrower/privacy"{% if active_page == "privacy" %} aria-current="page"{% endif %}>Privacy</a>
-		</nav>
+		<span class="site-footer__trust">Understand your loan decision. A person decides.</span>
+		<span class="spacer"></span>
+		<span>We never ask for your password by email, phone or chat.</span>
 	</div>
+	<nav class="site-footer__links" aria-label="Help and notices">
+		<a href="/borrower/help"{% if active_page == "help" %} aria-current="page"{% endif %}>Help</a>
+		<a href="/borrower/products"{% if active_page == "products" %} aria-current="page"{% endif %}>Loan products</a>
+		<a href="/borrower/terms"{% if active_page == "terms" %} aria-current="page"{% endif %}>Terms of use</a>
+		<a href="/borrower/privacy"{% if active_page == "privacy" %} aria-current="page"{% endif %}>Privacy notice</a>
+		<a class="site-footer__credit" href="/borrower/help#illustrations">About the illustrations</a>
+	</nav>
 </footer>
 {%- endmacro -%}
 <!DOCTYPE html>
@@ -41,15 +45,15 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="robots" content="noindex, nofollow">
-	<meta name="theme-color" content="#f7f7f5">
-	<meta name="description" content="Track your loan application and read the reasoning behind the decision.">
+	<meta name="theme-color" content="#F7F3EE">
+	<meta name="description" content="Saral. Track your loan application, understand the decision and ask questions in plain language.">
 	<link rel="icon" href="/assets/loan_advisory_portal/brand/favicon.svg" type="image/svg+xml">
 	<link rel="icon" href="/assets/loan_advisory_portal/brand/favicon-32.png" type="image/png" sizes="32x32">
 	<link rel="apple-touch-icon" href="/assets/loan_advisory_portal/brand/apple-touch-icon.png">
 	<link rel="manifest" href="/assets/loan_advisory_portal/brand/site.webmanifest">
 	<meta property="og:site_name" content="Saral">
 	<meta property="og:title" content="Saral">
-	<meta property="og:description" content="Track your loan application and read the reasoning behind the decision.">
+	<meta property="og:description" content="Understand your loan decision. A person decides.">
 	<meta property="og:image" content="/assets/loan_advisory_portal/brand/og-image.png">
 	<meta property="og:image:width" content="1200">
 	<meta property="og:image:height" content="630">
@@ -84,6 +88,9 @@
 					{{ rail_link('/borrower/documents', 'documents', 'Documents', 'documents') }}
 					{{ rail_link('/borrower/profile', 'profile', 'Profile', 'profile') }}
 					{{ rail_link('/borrower/help', 'help', 'Help & Feedback', 'help', ['help', 'feedback']) }}
+				</div>
+				<div class="rail__group">
+					<p class="rail__label" id="rail-more">More</p>
 					{{ rail_link('/borrower/products', 'products', 'Loan products', 'products') }}
 					{{ rail_link('/borrower/eligibility', 'eligibility', 'Check eligibility', 'eligibility') }}
 					{{ rail_link('/borrower/kyc', 'kyc', 'Identity check', 'kyc') }}
@@ -96,6 +103,7 @@
 					<span class="avatar" aria-hidden="true">{{ boot.get('initials') or '?' }}</span>
 					<span class="rail__user-text">
 						<span class="rail__user-name">{{ boot.get('full_name') or 'Signed in' }}</span>
+						<span class="rail__user-meta">Signed in</span>
 					</span>
 				</div>
 				<button type="button" class="rail__link" data-action="logout" title="Log out">
@@ -162,7 +170,7 @@
 					<span class="empty__mark" aria-hidden="true">!</span>
 					<h2>This account cannot use the borrower portal</h2>
 					<p>{{ blocked }}</p>
-					<p class="small muted">If you think this is a mistake, contact your loan advisor.</p>
+					<p class="small muted">If you think this is a mistake, contact your loan advisor and ask them to check your account.</p>
 				</div>
 			</div>
 			{%- else %}

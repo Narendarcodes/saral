@@ -1,5 +1,5 @@
 {% extends "templates/portal/base.html" %}
-{% block title %}Loan products{% endblock %}
+{% block title %}Loans explained in plain language{% endblock %}
 
 {% block page_content %}
 {%- set signed_in = boot.get("user") and boot.get("user") != "Guest" -%}
@@ -8,20 +8,31 @@
 	<section class="hero" aria-labelledby="hero-title">
 		<div class="hero__copy">
 			<h1 id="hero-title">Personal loan</h1>
-			<p class="lede">See what you may qualify for, and read the reasoning behind every decision.</p>
+			<p class="lede">
+				See what you may qualify for, apply in a few short steps, and read the reasoning behind every
+				decision in plain language.
+			</p>
 			<div class="hero__actions">
 				<a class="btn btn--lg" href="{{ '/borrower/eligibility' if signed_in else '/login?redirect-to=%2Fborrower%2Feligibility' }}">
 					{{ 'Check indicative eligibility' if signed_in else 'Sign in to get started' }}
 				</a>
 				<a class="btn btn--ghost btn--lg" href="#products">See loan products</a>
 			</div>
+			<div class="hero__trust">
+				<span>Indicative check, no hard credit pull</span>
+				<span>Your documents stay private</span>
+				<span>Clear reasons for every decision</span>
+			</div>
+		</div>
+		<div class="hero__art">
+			<img class="hero__img" src="/assets/loan_advisory_portal/illustrations/products.svg" alt="" width="320" height="240">
 		</div>
 	</section>
 
 	<section class="section" id="products" aria-labelledby="products-heading">
 		<div class="section__head">
 			<div>
-				<h2 id="products-heading">Loan products</h2>
+				<h2 id="products-heading">What we lend</h2>
 			</div>
 			{% if signed_in %}
 			<a class="link-arrow" href="/borrower/apply">Start an application</a>
@@ -55,6 +66,7 @@
 		</div>
 		{% else %}
 		<div class="card empty">
+			<img class="empty__art" src="/assets/loan_advisory_portal/illustrations/service-unavailable.svg" alt="" width="180" height="135">
 			<h2>No product is available right now</h2>
 			<p>Ask your loan advisor when applications can be started again.</p>
 			<a class="btn btn--ghost" href="/borrower/help">Read the help page</a>
@@ -67,7 +79,7 @@
 		<div class="section__head">
 			<div>
 				<h2 id="calculator-heading">Indicative monthly repayment</h2>
-				<p class="small muted">An estimate, not an offer.</p>
+				<p class="small muted">An estimate using the product rate. It is not an offer.</p>
 			</div>
 		</div>
 		<div class="calculator">
@@ -106,7 +118,7 @@
 					<div><span class="muted">Interest over the term</span><span id="calc-interest">—</span></div>
 					<div><span class="muted">Total you would repay</span><span id="calc-total">—</span></div>
 				</div>
-				<p class="tiny muted">Your offer shows the full cost before you accept it.</p>
+				<p class="tiny muted">Estimate only. Your offer shows the full cost, including any charges, before you accept it.</p>
 			</div>
 		</div>
 	</section>
@@ -121,15 +133,41 @@
 		<dl class="def-list">
 			<div>
 				<dt>Check what fits</dt>
-				<dd>Answer a few questions for an indicative range, not a promise.</dd>
+				<dd>Answer a few questions about income and commitments. You get an indicative range, not a promise.</dd>
 			</div>
 			<div>
 				<dt>Apply with the details you know</dt>
-				<dd>Review everything before you submit.</dd>
+				<dd>Tell us what the loan is for, add your documents, and review everything before you submit.</dd>
 			</div>
 			<div>
 				<dt>Read the decision</dt>
-				<dd>You see the outcome, the reasons that shaped it and what to do next.</dd>
+				<dd>You see the outcome, the reasons that shaped it and what to do next. Our team can talk it through.</dd>
+			</div>
+		</dl>
+	</section>
+
+	<section class="section" aria-labelledby="trust-heading">
+		<div class="section__head">
+			<div>
+				<h2 id="trust-heading">Built to be understood</h2>
+			</div>
+		</div>
+		<dl class="def-list">
+			<div>
+				<dt>Plain language</dt>
+				<dd>No abbreviations invented for the file. If a term matters, it is explained where you meet it.</dd>
+			</div>
+			<div>
+				<dt>Reasons, not just results</dt>
+				<dd>Whenever a decision is made, you can read which parts of your application mattered.</dd>
+			</div>
+			<div>
+				<dt>Your data stays yours</dt>
+				<dd>Documents are private to you and the review team. The assistant never reads raw identity numbers.</dd>
+			</div>
+			<div>
+				<dt>A person is accountable</dt>
+				<dd>The assistant explains. A human reviews and decides. You can ask for the decision to be looked at again.</dd>
 			</div>
 		</dl>
 	</section>
@@ -137,7 +175,7 @@
 	<section class="section grid-2" aria-label="Costs and questions">
 		<div class="card">
 			<h2>What the estimate covers</h2>
-			<p class="small muted mt">The calculator adds principal and interest only. Charges that apply to your offer are shown before you accept.</p>
+			<p class="small muted mt">The calculator adds principal and interest only. Any charges that apply to your offer are shown in your application summary before you accept. This site does not collect payments.</p>
 			<hr class="divider">
 			<h3>What is never included in the estimate</h3>
 			<ul class="small muted">
@@ -150,19 +188,19 @@
 		<div class="faq">
 			<details open>
 				<summary>Is the eligibility check an approval?</summary>
-				<p>No. It is an indicative estimate and does not check your credit file.</p>
+				<p>No. It is an indicative estimate based on what you tell us. It does not check your credit file and it does not promise a loan.</p>
 			</details>
 			<details>
 				<summary>Do I need to share Aadhaar or PAN to check eligibility?</summary>
-				<p>No. It uses income, employment and existing commitments only.</p>
+				<p>No. The indicative check uses income, employment and existing commitments only. Identity checks happen later, inside the application, and only if you continue.</p>
 			</details>
 			<details>
 				<summary>Who sees my documents?</summary>
-				<p>You and the review team. Downloads are re-checked against your account every time.</p>
+				<p>You and the review team. Files are private by default and downloads are re-checked against your account every time. The assistant never receives raw identity numbers.</p>
 			</details>
 			<details>
 				<summary>What happens if my application is not approved?</summary>
-				<p>You see the reasons that applied to your case, and can correct wrong information or start again.</p>
+				<p>You see the reasons that applied to your case, not a generic score. You can correct information if it was wrong, or start a new application if your circumstances change.</p>
 			</details>
 			<details>
 				<summary>Can I talk to someone?</summary>
@@ -173,7 +211,10 @@
 
 	<section class="section closing" aria-labelledby="cta-heading">
 		<div class="row row--between">
-			<h2 id="cta-heading">Check where you stand</h2>
+			<div>
+				<h2 id="cta-heading">Ready to see where you stand?</h2>
+				<p class="small muted mt">The check takes a few minutes and does not affect your credit score.</p>
+			</div>
 			<div class="row">
 				<a class="btn btn--ghost" href="{{ '/borrower/eligibility' if signed_in else '/login?redirect-to=%2Fborrower%2Feligibility' }}">
 					{{ 'Check indicative eligibility' if signed_in else 'Sign in' }}

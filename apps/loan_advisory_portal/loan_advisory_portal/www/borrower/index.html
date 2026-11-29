@@ -4,6 +4,7 @@
 <section class="dash-hero" aria-labelledby="dash-title">
 	<div class="dash-hero__main">
 		<h1 id="dash-title">{{ 'Hello, ' ~ first_name if first_name else 'Dashboard' }}</h1>
+		{#- The next step is the key card: white, with a hairline. #}
 		<div class="next-step next-card key-card" id="next-step" aria-live="polite">
 			<h2 id="next-step-heading"><span class="skeleton skeleton--title" aria-hidden="true"></span><span class="sr-only">Loading your next step</span></h2>
 			<p class="small" id="next-step-body"><span class="skeleton skeleton--line skeleton--w80" aria-hidden="true"></span></p>
@@ -15,18 +16,20 @@
 			</div>
 		</div>
 	</div>
+	{#- The illustration sits on the plain page. #}
+	<img class="dash-hero__art" src="/assets/loan_advisory_portal/illustrations/dashboard.svg" alt="" width="200" height="150">
 </section>
 
-{#- First-visit guide: shown by the script below only when the account has no applications, until dismissed. -#}
+{#- First-visit guide: shown by the script below only when the account has no applications, until dismissed. #}
 <section class="first-guide" id="first-guide" aria-labelledby="first-guide-heading" hidden>
 	<div class="first-guide__head">
-		<h2 id="first-guide-heading">Getting started</h2>
+		<h2 id="first-guide-heading">How Saral works</h2>
 		<button type="button" class="btn btn--quiet btn--sm" id="first-guide-dismiss">Dismiss</button>
 	</div>
 	<ol class="first-guide__steps">
 		<li><span class="first-guide__num" aria-hidden="true">1</span><a href="/borrower/apply">Apply</a></li>
 		<li><span class="first-guide__num" aria-hidden="true">2</span><a href="/borrower/documents">Add documents</a></li>
-		<li><span class="first-guide__num" aria-hidden="true">3</span><a href="/borrower/assistant">Ask Saral about the decision</a></li>
+		<li><span class="first-guide__num" aria-hidden="true">3</span><a href="/borrower/assistant">Ask Saral about the decision, by chat or phone</a></li>
 	</ol>
 </section>
 
@@ -36,7 +39,7 @@
 		<dd data-stat="completion">—</dd>
 	</div>
 	<div>
-		<dt>Applications</dt>
+		<dt>Applications on this account</dt>
 		<dd data-stat="count">—</dd>
 	</div>
 	<div>
@@ -49,7 +52,10 @@
 	<div class="stack">
 		<section id="active-loan" class="card hidden" aria-labelledby="active-loan-heading">
 			<div class="card__head">
-				<h2 id="active-loan-heading">Your current loan</h2>
+				<div>
+					<h2 id="active-loan-heading">Your current loan</h2>
+					<p class="tiny muted">Preview data. No real loan is attached.</p>
+				</div>
 				<span class="demo-flag">Demo</span>
 			</div>
 			<div class="grid-3">
@@ -73,13 +79,16 @@
 				<div class="progress__bar" style="width:16%"></div>
 			</div>
 			<div class="card__foot">
+				<span class="small muted">Preview only. Repayment records are not connected to a payment system.</span>
 				<a class="btn btn--ghost btn--sm" href="/borrower/servicing">Open repayments</a>
 			</div>
 		</section>
 
 		<section aria-labelledby="applications-heading" id="applications-section">
 			<div class="card__head">
-				<h2 id="applications-heading">Applications</h2>
+				<div>
+					<h2 id="applications-heading">Applications</h2>
+				</div>
 				<a class="small" href="/borrower/profile">Update your profile</a>
 			</div>
 			<div id="applications" aria-live="polite" aria-busy="true">
