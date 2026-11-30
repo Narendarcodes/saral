@@ -56,18 +56,18 @@ PYTHONPATH=.;apps/api/src python -m loan_advisory.agent.server --host 127.0.0.1 
 set -a; . config/decision.env; set +a
 PYTHONPATH=.;apps/api/src;apps/bureau/src python -m ops.decision_runner
 # gateway (apps/runtime, after npm install && npm run build)
-AGENT_AGUI_URL=http://127.0.0.1:8095/api/agui FRAPPE_BASE_URL=http://localhost:8082 \
+AGENT_AGUI_URL=http://127.0.0.1:8095/api/agui FRAPPE_BASE_URL=http://127.0.0.1:8082 \
   AGENT_WEB_ORIGINS=http://localhost:8082 node dist/index.js
 ```
 
-`config/agent.env` needs `FRAPPE_URL=http://localhost:8082`, the read-only
+`config/agent.env` needs `FRAPPE_URL=http://127.0.0.1:8082`, the read-only
 `FRAPPE_API_KEY/SECRET`, `GROQ_API_KEY`, and `AGENT_ASSERTION_SECRET` (same value as
 the site config's `agent_assertion_secret`). `config/decision.env` additionally needs
-the evidence-service identity (`EVIDENCE_FRAPPE_*`) and `SARAL_BUREAU_URL=http://localhost:8011`.
+the evidence-service identity (`EVIDENCE_FRAPPE_*`) and `SARAL_BUREAU_URL=http://127.0.0.1:8011`.
 
 The voice plane (LiveKit server + worker) is the same as
-`docs/voice/laptop-media-plane.md`, with `AGENT_HTTP=http://localhost:8095` and
-`FRAPPE_URL=http://localhost:8082` in the worker's env.
+`docs/voice/laptop-media-plane.md`, with `AGENT_HTTP=http://127.0.0.1:8095` and
+`FRAPPE_URL=http://127.0.0.1:8082` in the worker's env.
 
 ## Gotchas
 
@@ -77,3 +77,7 @@ The voice plane (LiveKit server + worker) is the same as
   `mint_assertion` does that for browser sessions.
 - Git Bash `set -a; . file` chokes on CRLF env files: keep them LF.
 - Windows console: `PYTHONIOENCODING=utf-8` for any script printing ₹.
+- **Never use `http://localhost` between the Python services**: on Windows Python resolves
+  localhost to ::1 first and Docker Desktop publishes ports on IPv4 only, so every request
+  stalls ~2s on the IPv6 attempt (a four-read agent turn took 17s; with 127.0.0.1 it takes
+  ~4s). Use `127.0.0.1` in every env file. Browsers handle ws://localhost fine.
