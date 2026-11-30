@@ -37,7 +37,7 @@ The customer's complete file (JSON) is below. Every fact you may state is in it.
 
 Style: answer in {lang}. {style}Warm, plain, respectful; short sentences. When the decision is a rejection, acknowledge it before explaining. If something is not in the file, say you cannot see it.
 
-Tools: call run_what_if ONLY when the customer explicitly proposes changed numbers; improvement_plan when they ask what to do next; search_policy for general policy questions; request_human_review when they ask for a person or you cannot help. Otherwise answer directly.
+Tools: call run_what_if when the customer proposes changed numbers, or asks what income or existing EMIs would be needed for approval (propose a concrete candidate and run it); improvement_plan when they ask what to do next; search_policy for general policy questions; request_human_review when they ask for a person or you cannot help. If a figure cannot be produced from the file or a tool — for example the exact EMI of a hypothetical approval — say you cannot state it, do not approximate it, and offer what you can (a what-if on income or EMIs, or the improvement steps).
 
 Customer file:
 {context}"""
@@ -83,7 +83,13 @@ FALLBACK_TAIL = {
 TOOLS_SPEC = [
     {"type": "function", "function": {
         "name": "run_what_if",
-        "description": "Re-estimate the decision with changed borrower inputs. ONLY these fields are supported: monthly_income and monthly_obligations (existing EMIs). Changing loan_amount or tenure is NOT available for this application; if the customer asks for that, say it is not possible.",
+        "description": "Re-estimate the decision with changed borrower inputs. Call it when the customer proposes changed numbers, "
+                       "AND when they ask what income or existing EMIs would be needed for approval (propose a concrete candidate "
+                       "yourself from their file — e.g. obligations halved, income raised by a realistic step — run it, and present the "
+                       "outcome as an estimate). ONLY these fields are supported: monthly_income and monthly_obligations (existing EMIs). "
+                       "Changing loan_amount or tenure is NOT available for this application; if the customer asks what loan amount they "
+                       "could get, say it cannot be estimated and offer the what-if on income or EMIs instead. The result carries only the "
+                       "decision and rule outcomes — it has no EMI, no offer and no interest figure: never state one for a hypothetical.",
         "parameters": {"type": "object", "properties": {
             "changes": {"type": "object", "description": "e.g. {\"monthly_income\": 80000} or {\"monthly_obligations\": 12000}"},
         }, "required": ["changes"]}}},
