@@ -599,30 +599,11 @@ PREWARM_IMPORTS = ("numpy", "numpy.fft", "websockets", "websockets.asyncio.clien
                    "livekit.agents.llm.async_toolset")
 
 
-def warm_resampler_cache() -> None:
-    """Create and drop one AudioResampler while no other thread is running audio.
-
-    soxr's FFT plan cache (livekit_ffi.dll) is set up once per process, on the first resampler
-    creation. Two call-time threads creating resamplers at the same moment race that setup and
-    trip the DLL's debug assert (LSX_FFT_BR == NULL, fft4g_cache.h) — a modal dialog on Windows
-    that freezes the worker until someone clicks it. The prompt clips are already at OUTPUT_RATE,
-    so prewarm resamples nothing and without this the cache would first be touched mid-call.
-    """
-    try:
-        from livekit import rtc
-        rs = rtc.AudioResampler(input_rate=48000, output_rate=24000, num_channels=1)
-        rs.flush()
-        del rs
-    except Exception as exc:  # never block a call over the warm-up
-        log.warning("resampler cache warm-up failed: %s", exc)
-
-
 def prewarm(proc: JobProcess):
     """Everything slow that a call would otherwise do on its event loop, done once per worker process: Silero VAD,
     the Gnani TLS context (load_default_certs blocked the loop ~0.5 s per STT socket on Windows), all prompt clips of
     the ten locales read and resampled to 24 kHz, and the lazy imports seen stalling the first call."""
     import importlib
-    warm_resampler_cache()
     proc.userdata["vad"] = silero.VAD.load(min_silence_duration=CFG.vad_min_silence_s)
     ssl_context()
     proc.userdata["prompts"] = store = shared_prompts()
@@ -642,7 +623,6 @@ def participant_route(participant, room_name: str) -> str:
 
 
 async def entrypoint(ctx: JobContext):
-    warm_resampler_cache()  # a spawned job process warms its own soxr cache before audio threads start
     await ctx.connect()
     participant = await ctx.wait_for_participant()
     route = participant_route(participant, ctx.room.name)
