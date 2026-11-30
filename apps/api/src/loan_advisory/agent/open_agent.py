@@ -410,6 +410,10 @@ class OpenAgent:
         # 3. the tool loop, streamed
         history = self._recall(req.conversation_id) + [{"role": "user", "content": req.message}]
         allowed = set(G.numbers_in(req.message))
+        # figures the agent itself stated earlier in this conversation were grounded when they were
+        # spoken; a "you just told me X" turn quoting them is not a fabrication and must not fall to
+        # the canned fallback just because this turn ran no tool.
+        allowed |= {n for m in history[:-1] for n in G.numbers_in(m.get("content") or "")}
         if record:
             allowed |= set(F.grounded_numbers(record))
             allowed |= {str(v) for v in ((record.get("inputs") or {}).get("values") or {}).values()
@@ -498,6 +502,14 @@ class OpenAgent:
         if draft:
             guard_flags = G.answer_flags(draft)
             bad = G.ungrounded_numbers(draft, allowed)
+            if bad and req.message:
+                # voice: the model digitizes the amount the customer SPOKE ("పది వేలు" -> 10000); a
+                # transcription of the customer's own figure is grounded, not fabricated
+                said = [n for n in bad if G.customer_said_amount(req.message, n)]
+                if said:
+                    allowed |= set(said)
+                    gate.allowed = allowed
+                    bad = G.ungrounded_numbers(draft, allowed)
             if bad:
                 guard_flags.append("ungrounded_numbers:" + ",".join(bad[:5]))
             guard_flags += [f for f in G.output_violations(draft, decision_turn=bool(record))

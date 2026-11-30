@@ -206,6 +206,66 @@ def numbers_in(text: str) -> list[str]:
     return out
 
 
+_EN_ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+            "sixteen seventeen eighteen nineteen").split()
+_EN_TENS = {2: "twenty", 3: "thirty", 4: "forty", 5: "fifty", 6: "sixty", 7: "seventy", 8: "eighty", 9: "ninety"}
+
+
+def _english_below_100(n: int) -> str:
+    if n < 20:
+        return _EN_ONES[n]
+    return f"{_EN_TENS[n // 10]} {_EN_ONES[n % 10]}".strip() if n % 10 else _EN_TENS[n // 10]
+
+
+def _english_amount_words(n: int) -> str:
+    parts = []
+    for unit, name in ((10_000_000, "crore"), (100_000, "lakh"), (1_000, "thousand"), (100, "hundred")):
+        q, n = divmod(n, unit)
+        if q:
+            parts.append(f"{_english_below_100(q)} {name}")
+    if n:
+        parts.append(_english_below_100(n))
+    return " ".join(parts)
+
+
+def customer_said_amount(message: str, number: str) -> bool:
+    """True when `number` is the digitized form of an amount the customer SPOKE. On a call the STT transcript
+    carries words ("పది వేలు" / "दस हज़ार" / "ten thousand") while the model writes digits; a transcription of
+    the customer's own figure is not a fabricated one, so the ungrounded-number guard must clear it. Telugu
+    and Hindi forms come from the native-reviewed generators in apps/voice/spoken_numbers.py (plus the
+    oblique stem the caller uses before a noun: వేలు -> వేల); English is generated here. Without the voice
+    package only English is recognised, and an unreadable number is simply not the customer's."""
+    if not message:
+        return False
+    try:
+        n = int(float(number))
+    except (TypeError, ValueError):
+        return False
+    if n <= 0:
+        return False
+    forms = [_english_amount_words(n)]
+    try:
+        import sys
+        from pathlib import Path
+        voice_dir = Path(__file__).resolve().parents[4] / "voice"  # .../saral/apps/voice
+        if voice_dir.is_dir() and str(voice_dir) not in sys.path:
+            sys.path.insert(0, str(voice_dir))
+        from spoken_numbers import telugu_number, hindi_number
+        for gen in (telugu_number, hindi_number):
+            try:
+                words = gen(n)
+            except Exception:
+                words = ""
+            if words:
+                forms.append(words)
+                parts = words.split()
+                if parts[-1].endswith("ు"):  # plural -> oblique stem before a noun
+                    forms.append(" ".join(parts[:-1] + [parts[-1][:-1]]))
+    except Exception:
+        pass
+    return any(f and f in message for f in forms)
+
+
 def ungrounded_numbers(answer: str, allowed: set[str]) -> list[str]:
     bad = []
     for n in numbers_in(answer):
