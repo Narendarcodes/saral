@@ -145,7 +145,8 @@ def test_key_from_env_fails_closed_when_missing_or_short():
 def test_greeting_in_directory_language_then_enter_then_verified():
     c = Caller([None, APP4])
     assert run(c) == cv.VERIFIED and c.v.verified and c.v.factor == "application"
-    assert c.spoken == ["greeting", "continue", "enter", "verified"]
+    # the greeting WAITS for 9/0: silence gets one nudge, then the give-up moves on to digit entry
+    assert c.spoken == ["greeting", "continue", "nudge", "enter", "verified"]
     assert set(c.langs) == {"te-IN"} and c.changes == []
 
 
@@ -352,15 +353,17 @@ def test_9_after_the_enter_prompt_is_an_ordinary_digit():
     assert run(c) == cv.VERIFIED and cv.LANGUAGE_MENU not in c.spoken
 
 
-def test_other_keys_during_the_greeting_are_dropped():
+def test_other_keys_during_the_greeting_get_the_invalid_line():
+    """1 means nothing at the 9/0 choice: the caller hears the invalid-key line, the wait goes on
+    (nudge on silence), and verification still works with the right digits."""
     c = Caller(["1", APP4])
-    assert run(c) == cv.VERIFIED and cv.LANGUAGE_MENU not in c.spoken
+    assert run(c) == cv.VERIFIED and cv.LANGUAGE_MENU not in c.spoken and "invalid_key" in c.spoken
 
 
 def test_mismatch_says_try_again_then_success():
     c = Caller([None, "0000", APP4])
     assert run(c) == cv.VERIFIED and c.v.failures == 1
-    assert c.spoken == ["greeting", "continue", "enter", "no_match", "verified"]
+    assert c.spoken == ["greeting", "continue", "nudge", "enter", "no_match", "verified"]
     assert pt.TEXT["en-IN"]["no_match"] == "That didn't match. Please try again."
 
 
@@ -375,7 +378,7 @@ def test_lockout_after_three_failures_and_stays_locked_without_replaying():
 def test_hash_and_star_in_the_greeting_each_get_the_invalid_line():
     c = Caller(["#*", APP4])
     assert run(c) == cv.VERIFIED and c.v.language == "te-IN" and c.changes == []
-    assert c.spoken == ["greeting", "continue", "invalid_key", "invalid_key", "enter", "verified"]
+    assert c.spoken == ["greeting", "continue", "invalid_key", "invalid_key", "nudge", "enter", "verified"]
 
 
 def test_zero_in_the_greeting_continues_and_is_then_an_ordinary_digit():
@@ -393,11 +396,11 @@ def test_star_clears_and_hash_is_ignored_while_typing():
 def test_no_keypress_nudges_once_and_ends_at_15s():
     c = Caller([None, None])
     assert run(c) == cv.TIMEOUT and not c.v.verified and c.v.failures == 0
-    assert c.spoken == ["greeting", "continue", "enter", "nudge", "timeout"]
+    assert c.spoken == ["greeting", "continue", "nudge", "enter", "nudge", "timeout"]
 
 
 def test_key_after_nudge_continues():
-    c = Caller([None, None], nudge_keys=APP4)
+    c = Caller(["0", None], nudge_keys=APP4)
     assert run(c) == cv.VERIFIED
 
 
@@ -544,7 +547,7 @@ def test_a_stray_digit_in_the_greeting_window_gets_the_invalid_line_then_the_flo
     assert run(c) == cv.VERIFIED
     assert "invalid_key" in c.spoken
     assert c.spoken.index("invalid_key") > c.spoken.index("continue")
-    assert c.spoken[c.spoken.index("invalid_key") + 1:] == ["enter", "verified"]
+    assert c.spoken[c.spoken.index("invalid_key") + 1:] == ["nudge", "enter", "verified"]
 
 
 def test_a_stray_hash_in_the_language_menu_gets_the_invalid_line_and_keeps_the_language():
