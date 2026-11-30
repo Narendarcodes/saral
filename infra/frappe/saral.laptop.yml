@@ -1,0 +1,11 @@
+# Laptop override for the saral_gnani stack: the repo's saral.yml was written for the droplet
+# deployment and pins the nginx site name to p1loan.local; a laptop (or any host that restored
+# the loanportal.local demo site) needs nginx to serve that site instead.
+#
+#   docker compose -f infra/frappe/saral.yml -f infra/frappe/saral.image.yml \
+#     -f infra/frappe/saral.laptop.yml up -d
+services:
+  frontend:
+    environment:
+      FRAPPE_SITE_NAME_HEADER: loanportal.local
+    pull_policy: missing
