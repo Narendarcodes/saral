@@ -168,19 +168,26 @@ async def speakable(events, filler_after_s: float, filler_text: str, on_final, f
     import asyncio
     it = events.__aiter__()
     said_any = filler_done = False
+    mid_fillers = 0                     # a silence BETWEEN sentences can earn another filler (tool rounds)
+    MID_GAP_S, MID_FILLER_CAP = 7.0, 2  # a tool round on a slow provider is ~8 s: one filler per gap, max two
     nxt = None
     loop = asyncio.get_running_loop()
     t_deadline = loop.time() + filler_after_s
     while True:
         if nxt is None:
             nxt = asyncio.ensure_future(it.__anext__())
+        gap_watch = (not said_any and not filler_done) or (said_any and mid_fillers < MID_FILLER_CAP)
         try:
-            timeout = None if (said_any or filler_done) else max(0.0, t_deadline - loop.time())
+            timeout = max(0.0, t_deadline - loop.time()) if gap_watch else None
             ev = await asyncio.wait_for(asyncio.shield(nxt), timeout=timeout)
             nxt = None
         except asyncio.TimeoutError:
-            filler_done = True
+            if not said_any:
+                filler_done = True
+            else:
+                mid_fillers += 1
             yield filler_text
+            t_deadline = loop.time() + MID_GAP_S
             continue
         except StopAsyncIteration:
             if not said_any and failure_text:
@@ -193,6 +200,7 @@ async def speakable(events, filler_after_s: float, filler_text: str, on_final, f
         kind = ev.get("type")
         if kind == "sentence" and ev.get("text", "").strip():
             said_any = True
+            t_deadline = loop.time() + MID_GAP_S  # watch the NEXT gap too (silence between tool rounds)
             yield ev["text"]
         elif kind == "final":
             resp = ev.get("response") or {}

@@ -537,3 +537,19 @@ def test_no_lead_for_text_or_non_english_voice(tmp_path):
     got = []
     ask(ag, "why was I rejected?", channel="voice", locale="hi", on_sentence=got.append, conv="c2")
     assert not got[0].startswith("Your application's recorded decision")
+
+
+def test_speakable_fills_a_long_gap_between_sentences_not_only_the_start():
+    """A tool round on a slow provider is seconds of silence between streamed sentences; the caller
+    hears the reassurance line, then the filler again on the gap — capped at two."""
+    import asyncio
+
+    from loan_advisory.agent.streaming import speakable
+    spec = [(0.01, {"type": "sentence", "text": "Checking your records."}),
+            (9.0, {"type": "sentence", "text": "Here is the answer."}),
+            (0.0, {"type": "final", "response": {"answer": "Checking your records. Here is the answer."}})]
+
+    async def run():
+        return [t async for t in speakable(_events(spec), filler_after_s=0.1, filler_text="One moment, please.",
+                                            on_final=lambda r: None)]
+    assert asyncio.run(run()) == ["Checking your records.", "One moment, please.", "Here is the answer."]
