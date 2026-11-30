@@ -739,4 +739,10 @@ async def phone_entrypoint(ctx: JobContext, participant: rtc.RemoteParticipant, 
 
 
 if __name__ == "__main__":
-    cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint, prewarm_fnc=prewarm, port=int(os.environ.get("VOICE_WORKER_PORT", "8081"))))
+    # A spawned job process re-runs prewarm (140 audio clips) plus its own imports; on Windows that
+    # takes long enough to trip the pool's default initialize timeout, the pool then gives up and the
+    # worker later exits mid-shift. Allow a generous ceiling — it is a bound, not a delay.
+    cli.run_app(WorkerOptions(
+        entrypoint_fnc=entrypoint, prewarm_fnc=prewarm, port=int(os.environ.get("VOICE_WORKER_PORT", "8081")),
+        initialize_process_timeout=float(os.environ.get("VOICE_WORKER_PROC_INIT_S", "60")),
+    ))
