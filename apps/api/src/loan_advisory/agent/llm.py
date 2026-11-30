@@ -5,7 +5,7 @@ time-to-first-token (TTFT) of every call is measured and reported in the turn tr
 
 Provider selection is explicit and env-driven (see `provider_from_env`). SARAL_LLM_* wins over the generic LLM_*:
 
-    SARAL_LLM_PROVIDER / LLM_PROVIDER   omniroute (default) | river | groq
+    SARAL_LLM_PROVIDER / LLM_PROVIDER   omniroute (default) | river | groq | adaption
         omniroute  http://127.0.0.1:20128/v1 (OMNIROUTE_BASE_URL overrides), key OMNIROUTE_API_KEY if required,
                    default model antigravity/gemini-3.8-flash
         river      https://api.river.ai/v1 (RIVER_BASE_URL overrides), key RIVER_API_KEY,
@@ -43,6 +43,8 @@ PROVIDERS = {
     "river": {"base": "https://api.river.ai/v1", "key_env": "RIVER_API_KEY", "base_env": "RIVER_BASE_URL",
               "model": "deepseek-ai/DeepSeek-V4.1-Flash"},
     "groq": {"base": "https://api.groq.com/openai/v1", "key_env": "GROQ_API_KEY", "base_env": None},
+    "adaption": {"base": "https://api.prod.adaptionlabs.ai/api/v1", "key_env": "ADAPTION_API_KEY", "base_env": "ADAPTION_BASE_URL",
+                 "model": "qwen3.8-27b"},
     "omniroute": {"base": "http://127.0.0.1:20128/v1", "key_env": "OMNIROUTE_API_KEY", "base_env": "OMNIROUTE_BASE_URL",
                   "model": "antigravity/gemini-3.8-flash"},
 }
@@ -77,7 +79,10 @@ def _env(env, *names):
 def default_reasoning_effort(provider: str, model: str) -> str | None:
     # DeepSeek-V4.1-Flash on River answers without reasoning unless reasoning_effort is sent (then it reasons and is
     # ~1.5x slower); GLM-5.3 cannot disable reasoning and is fastest on `low` (probe 2026-11-04).
+    # Adaption is a vLLM gateway: it does not document reasoning_effort, so the parameter is not sent at all.
     if provider == "river" and "deepseek" in model.lower():
+        return None
+    if provider == "adaption":
         return None
     return "low"
 

@@ -37,7 +37,9 @@ The customer's complete file (JSON) is below. Every fact you may state is in it.
 
 Style: answer in {lang}. {style}Warm, plain, respectful; short sentences. When the decision is a rejection, acknowledge it before explaining. If something is not in the file, say you cannot see it.
 
-Tools: call run_what_if when the customer proposes changed numbers, or asks what income or existing EMIs would be needed for approval (propose a concrete candidate and run it); improvement_plan when they ask what to do next; search_policy for general policy questions; request_human_review when they ask for a person or you cannot help. If a figure cannot be produced from the file or a tool — for example the exact EMI of a hypothetical approval — say you cannot state it, do not approximate it, and offer what you can (a what-if on income or EMIs, or the improvement steps).
+Tools: run_what_if rules — (a) when the customer themselves proposes changed numbers, run the check directly, no confirmation needed; (b) when they ask a hypothetical without giving numbers (what income or existing EMIs would I need, what if things changed), FIRST propose the check in words only — the proposal must contain NO number at all: not the value you would simulate, not an expected result, not a file figure recast as if changed (describe it, e.g. "a loan check with your income raised" or "with your existing EMIs reduced"), say it is only a simulation and will NOT change the decision or the application, and ask whether to run it; when they agree (a plain yes is enough), call run_what_if with a concrete candidate chosen from their file and give the simulated result — the tool result grounds the numbers you may then state; (c) never run a check the customer did not ask for or agree to, and never bounce the question back asking them for a value they already asked you to find. improvement_plan when they ask what to do next; search_policy for general policy questions; request_human_review when they ask for a person or you cannot help. If a figure cannot be produced from the file or a tool — for example the exact EMI of a hypothetical approval — say you cannot state it, do not approximate it, and offer what you can (a what-if on income or EMIs, or the improvement steps).
+
+Never leave the customer in silence: in any turn where you are about to call a tool, put a short reassurance line at the very start of that same answer, in their language (for example "One moment, I'm checking your records" / "ఒక నిమిషం, మీ రికార్డ్స్ చెక్ చేస్తున్నాను" / "एक मिनट, मैं आपके रिकॉर्ड चेक कर रहा हूँ"), and only then make the tool call. Turns that use no tool answer directly, without that line.
 
 Customer file:
 {context}"""
@@ -80,16 +82,29 @@ FALLBACK_TAIL = {
     "te": "నేను మెరుగుదల steps చెప్పగలను, మీ ప్రశ్నలకు జవాబివ్వగలను, లేదా ఒక officer ద్వారా మీ application review చేయించగలను.",
 }
 
+# A voice answer in the caller's own script: a Telugu/English-mix answer that comes back with
+# zero Telugu characters is the model ignoring the language instruction — retry it, don't speak it.
+SCRIPT_RANGES = {"te": re.compile(r"[\u0c00-\u0c7f]"), "hi": re.compile(r"[\u0900-\u097f]")}
+
+
+def _language_flag(draft: str, req) -> str | None:
+    script = SCRIPT_RANGES.get(req.locale) if req.channel == "voice" else None
+    if script and draft and not script.search(draft):
+        return f"language:{req.locale}"
+    return None
+
 TOOLS_SPEC = [
     {"type": "function", "function": {
         "name": "run_what_if",
-        "description": "Re-estimate the decision with changed borrower inputs. Call it when the customer proposes changed numbers, "
-                       "AND when they ask what income or existing EMIs would be needed for approval (propose a concrete candidate "
-                       "yourself from their file — e.g. obligations halved, income raised by a realistic step — run it, and present the "
-                       "outcome as an estimate). ONLY these fields are supported: monthly_income and monthly_obligations (existing EMIs). "
-                       "Changing loan_amount or tenure is NOT available for this application; if the customer asks what loan amount they "
-                       "could get, say it cannot be estimated and offer the what-if on income or EMIs instead. The result carries only the "
-                       "decision and rule outcomes — it has no EMI, no offer and no interest figure: never state one for a hypothetical.",
+        "description": "Re-estimate the decision with changed borrower inputs — a simulation only; it never changes the decision or the "
+                       "application. Call it directly when the customer themselves proposes changed numbers. When they ask a hypothetical "
+                       "WITHOUT giving numbers (what income or existing EMIs would I need), first ask for confirmation of the check you "
+                       "intend to run, and call this only after they agree. ONLY these fields are supported: monthly_income and "
+                       "monthly_obligations (existing EMIs). Changing loan_amount or tenure is NOT available; if asked what loan amount "
+                       "they could get, say it cannot be estimated and offer the what-if on income or EMIs instead. When they confirm "
+                       "without giving a number, simulate with a realistic next-step value (for example income 1.5x the current one) "
+                       "and say which value you used. The result carries "
+                       "only the decision and rule outcomes — no EMI, no offer, no interest figure: never state one for a hypothetical.",
         "parameters": {"type": "object", "properties": {
             "changes": {"type": "object", "description": "e.g. {\"monthly_income\": 80000} or {\"monthly_obligations\": 12000}"},
         }, "required": ["changes"]}}},
@@ -263,54 +278,75 @@ class OpenAgent:
         except Exception as exc:  # tool failures go back to the model, never crash the turn
             return {"error": str(exc)[:200]}
 
+    def _llm_candidates(self):
+        """(base, model, secret) for every provider in the configured chain — the primary first,
+        then the fallbacks (FallbackChatLLM exposes them as .clients; a bare ChatLLM is itself the chain)."""
+        clients = getattr(self.llm, "clients", None)
+        if clients:
+            return [(c.base, c.model, c._secret) for c in clients]
+        return [(self.llm.base, self.llm.model, self.llm._secret)]
+
     def _stream_call(self, messages, deadline, gate):
-        """One streamed model call. Sentences go through the gate as they complete; tool-call
-        deltas are collected and returned as an assistant message dict."""
-        body = {"model": self.llm.model, "messages": messages, "tools": TOOLS_SPEC,
-                "tool_choice": "auto", "max_tokens": 900, "temperature": 0.2, "stream": True}
-        headers = {"Authorization": f"Bearer {self.llm._secret}", "Content-Type": "application/json"}
-        content, tool_acc = [], {}
-        t0 = time.perf_counter()
-        with requests.post(f"{self.llm.base}/chat/completions", json=body, headers=headers,
-                           timeout=max(5.0, deadline - time.perf_counter()), stream=True) as r:
-            r.raise_for_status()
-            # The SSE content-type carries no charset; requests would then guess ISO-8859-1
-            # and mojibake every rupee sign, quote and dash in the model's answer. It is UTF-8.
-            r.encoding = "utf-8"
-            for line in r.iter_lines(decode_unicode=True):
-                if not line or not line.startswith("data: "):
-                    continue
-                data = line[6:].strip()
-                if data == "[DONE]":
-                    break
-                try:
-                    chunk = json.loads(data)
-                except ValueError:
-                    continue
-                delta = (chunk.get("choices") or [{}])[0].get("delta") or {}
-                piece = delta.get("content")
-                if piece:
-                    content.append(piece)
-                    gate.feed(piece)
-                for tc in delta.get("tool_calls") or []:
-                    idx = tc.get("index", 0)
-                    acc = tool_acc.setdefault(idx, {"id": "", "name": "", "arguments": ""})
-                    if tc.get("id"):
-                        acc["id"] = tc["id"]
-                    fn = tc.get("function") or {}
-                    if fn.get("name"):
-                        acc["name"] = fn["name"]
-                    if fn.get("arguments"):
-                        acc["arguments"] += fn["arguments"]
-        took = round(time.perf_counter() - t0, 3)
-        message = {"role": "assistant", "content": "".join(content)}
-        calls = [{"id": a["id"], "type": "function",
-                  "function": {"name": a["name"], "arguments": a["arguments"]}}
-                 for a in tool_acc.values() if a["name"]]
-        if calls:
-            message["tool_calls"] = calls
-        return message, {"tag": "open_turn", "model": self.llm.model, "ttft_s": None,
-                         "first_token_any_s": None, "total_s": took}
+        """One streamed model call through the provider chain. Sentences go through the gate as
+        they complete; tool-call deltas are collected and returned as an assistant message dict.
+        A rate limit or server error on one provider retries the SAME call on the next one — but
+        only while nothing was spoken yet (a half-said answer cannot be taken back)."""
+        last_exc = None
+        for base, model, secret in self._llm_candidates():
+            body = {"model": model, "messages": messages, "tools": TOOLS_SPEC,
+                    "tool_choice": "auto", "max_tokens": 900, "temperature": 0.2, "stream": True}
+            headers = {"Authorization": f"Bearer {secret}", "Content-Type": "application/json"}
+            content, tool_acc, spoken = [], {}, False
+            t0 = time.perf_counter()
+            try:
+                with requests.post(f"{base}/chat/completions", json=body, headers=headers,
+                                   timeout=max(5.0, deadline - time.perf_counter()), stream=True) as r:
+                    r.raise_for_status()
+                    # The SSE content-type carries no charset; requests would then guess ISO-8859-1
+                    # and mojibake every rupee sign, quote and dash in the model's answer. It is UTF-8.
+                    r.encoding = "utf-8"
+                    for line in r.iter_lines(decode_unicode=True):
+                        if not line or not line.startswith("data: "):
+                            continue
+                        data = line[6:].strip()
+                        if data == "[DONE]":
+                            break
+                        try:
+                            chunk = json.loads(data)
+                        except ValueError:
+                            continue
+                        delta = (chunk.get("choices") or [{}])[0].get("delta") or {}
+                        piece = delta.get("content")
+                        if piece:
+                            content.append(piece)
+                            gate.feed(piece)
+                            spoken = True
+                        for tc in delta.get("tool_calls") or []:
+                            idx = tc.get("index", 0)
+                            acc = tool_acc.setdefault(idx, {"id": "", "name": "", "arguments": ""})
+                            if tc.get("id"):
+                                acc["id"] = tc["id"]
+                            fn = tc.get("function") or {}
+                            if fn.get("name"):
+                                acc["name"] = fn["name"]
+                            if fn.get("arguments"):
+                                acc["arguments"] += fn["arguments"]
+            except requests.HTTPError as exc:
+                status = getattr(getattr(exc, "response", None), "status_code", None)
+                if not spoken and status in (429, 500, 502, 503):
+                    last_exc = exc
+                    continue  # same call, next provider in the chain
+                raise
+            took = round(time.perf_counter() - t0, 3)
+            message = {"role": "assistant", "content": "".join(content)}
+            calls = [{"id": a["id"], "type": "function",
+                      "function": {"name": a["name"], "arguments": a["arguments"]}}
+                     for a in tool_acc.values() if a["name"]]
+            if calls:
+                message["tool_calls"] = calls
+            return message, {"tag": "open_turn", "model": model, "ttft_s": None,
+                             "first_token_any_s": None, "total_s": took}
+        raise last_exc  # every provider refused before anything was spoken
 
     def _audit(self, resp: AgentResponse, req: AgentRequest, llm_calls, guard_flags):
         row = {"request_id": resp.request_id, "trace_id": resp.trace_id, "intent": resp.intent,
@@ -396,12 +432,20 @@ class OpenAgent:
         if on_stage is not None:
             on_stage("compose")
 
+        retries = 0
         for _round in range(MAX_TOOL_ROUNDS + 1):
             if time.perf_counter() > deadline - 2.0:
                 break
             try:
                 msg, info = self._stream_call(messages_now, deadline, gate)
             except Exception as exc:
+                status = getattr(getattr(exc, "response", None), "status_code", None)
+                if status in (429, 500, 502, 503) and retries < 2 and time.perf_counter() < deadline - 6.0:
+                    # A burst of turns (or Groq's free-tier rate limit) must not end the turn
+                    # with the canned fallback: back off briefly and try the same round again.
+                    retries += 1
+                    time.sleep(2.0 * retries)
+                    continue
                 llm_calls.append({"tag": "open_turn", "model": getattr(self.llm, "model", "?"),
                                   "error": str(exc)[:120], "total_s": None, "ttft_s": None})
                 break
@@ -409,6 +453,12 @@ class OpenAgent:
             tool_calls = msg.get("tool_calls") or []
             if not tool_calls:
                 draft = (msg.get("content") or "").strip()
+                if not draft and retries < 2:
+                    # A degenerate response (empty content, e.g. the model spending the whole
+                    # turn in its reasoning channel) must not end the call with the canned
+                    # fallback: re-ask the same round. Nothing was streamed, so it is safe.
+                    retries += 1
+                    continue
                 break
             messages_now.append(msg)
             for tc in tool_calls:
@@ -431,6 +481,10 @@ class OpenAgent:
                     gate.allowed = allowed  # tool results may ground numbers the record lacked
                 if name == "improvement_plan" and out.get("result"):
                     plan = out["result"]
+                    # The plan's suggested figures come from the tool, so quoting them is
+                    # grounded — without this the guard flags its own tool's numbers.
+                    allowed |= set(G.numbers_in(json.dumps(out["result"], ensure_ascii=False)))
+                    gate.allowed = allowed
                 if name == "request_human_review" and out.get("result"):
                     handoff_ref = out["result"].get("handoff_ref")
                 if name == "search_policy":
@@ -448,17 +502,24 @@ class OpenAgent:
                 guard_flags.append("ungrounded_numbers:" + ",".join(bad[:5]))
             guard_flags += [f for f in G.output_violations(draft, decision_turn=bool(record))
                             if f not in guard_flags]
+            if lang_flag := _language_flag(draft, req):
+                guard_flags.append(lang_flag)
             if guard_flags:  # one retry with the violations named
+                retry_note = (" Your previous draft was in the wrong language: answer in the customer's "
+                              "spoken language as instructed (local script, everyday English finance "
+                              "words kept in English)." if lang_flag else "")
                 messages_now.append({"role": "user", "content": (
                     "Your draft violated these rules: " + ", ".join(guard_flags) +
                     ". Rewrite it: plain language, only numbers from the customer file or tool results, "
-                    "no internal codes.")})
+                    "no internal codes." + retry_note)})
                 try:
                     msg2, info2 = self._stream_call(messages_now, deadline, gate)
                     draft2 = (msg2.get("content") or "").strip()
                     flags2 = G.answer_flags(draft2) + [
                         f"ungrounded_numbers:{','.join(G.ungrounded_numbers(draft2, allowed)[:5])}"]
                     flags2 += [f for f in G.output_violations(draft2, decision_turn=bool(record))]
+                    if lf2 := _language_flag(draft2, req):
+                        flags2.append(lf2)
                     llm_calls.append(info2)
                     if not flags2:
                         draft, guard_flags = draft2, []
