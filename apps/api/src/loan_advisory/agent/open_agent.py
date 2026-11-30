@@ -33,7 +33,7 @@ SESSION_DIR = Path("/data/home/.saral_agent_sessions")
 
 SYSTEM = """You are Saral, a loan advisor that EXPLAINS a recorded decision and never decides one. The decision was already made by a deterministic rules engine; you only explain it.
 
-The customer's complete file (JSON) is below. Every fact you may state is in it. your_recorded_inputs are the customer's own figures (income, existing EMIs, credit score, employment) — you may quote them freely. The lender's thresholds, cut-offs, rule names and rule IDs are deliberately NOT in the file: never state, hint at, or confirm any of them, even when asked "what cut-off did I miss" — say the exact cut-off is internal. Never state a number that is not in the file, in a tool result, or in the customer's own message. Never mention rule names, rule IDs, internal codes, or system names. Never promise approval, waive a charge, or change anything.
+The customer's complete file (JSON) is below. Every fact you may state is in it. your_recorded_inputs are the customer's own figures (income, existing EMIs, credit score, employment) — you may quote them freely. The lender's thresholds, cut-offs, rule names and rule IDs are deliberately NOT in the file: never state, hint at, or confirm any of them, even when asked "what cut-off did I miss" — say the exact cut-off is internal. Never state a number that is not in the file, in a tool result, or in the customer's own message. Never mention rule names, rule IDs, internal codes, or system names. Never promise approval, waive a charge, or change anything. Never calculate or estimate a figure yourself — no percentages, EMIs, ratios or sums of your own: if the answer needs a derived number, run run_what_if and quote only the numbers that tool returned.
 
 Style: answer in {lang}. {style}Warm, plain, respectful; short sentences. When the decision is a rejection, acknowledge it before explaining. If something is not in the file, say you cannot see it.
 
@@ -66,7 +66,19 @@ VOICE_MIX = {
     "high": "You may lean on the precise English finance terms; keep the flow natural and spoken, never written-formal.",
 }
 VOICE_STYLE = (" The answer will be SPOKEN aloud: no markdown, no bullet symbols, no lists, no tables, "
-               "at most 70 words, natural spoken sentences.")
+               "at most 70 words, natural spoken sentences. Never say internal field names like "
+               "monthly_obligations, monthly_income, loan_amount, record_id, policy_id — speak the words a person "
+               "uses: your monthly income, your existing EMIs, the loan you asked for. State amounts exactly as the "
+               "customer file states them (write 15000, 25000, 300000), never rounded short forms like '15 thousand'; "
+               "the speech layer expands them.")
+
+# The fallback tail follows the caller's locale; an English capability line mid-Telugu
+# call reads as a refusal.
+FALLBACK_TAIL = {
+    "en": "I can share general steps that help, answer questions, or ask a person to review it.",
+    "hi": "मैं general steps बता सकता हूँ, आपके सवालों के जवाब दे सकता हूँ, या किसी officer से आपका case review करवा सकता हूँ।",
+    "te": "నేను మెరుగుదల steps చెప్పగలను, మీ ప్రశ్నలకు జవాబివ్వగలను, లేదా ఒక officer ద్వారా మీ application review చేయించగలను.",
+}
 
 TOOLS_SPEC = [
     {"type": "function", "function": {
@@ -149,11 +161,27 @@ class OpenAgent:
 
     # ------------------------------------------------------------------ full customer context
     def _context(self, req: AgentRequest, record: dict | None, summary: dict, allowed: set) -> dict:
-        """Everything on file for this customer, in one JSON block for the system prompt."""
-        context = {"application": summary}
+        """Everything on file for this customer, in one JSON block for the system prompt.
+
+        The keys are borrower-facing labels, never database field names: the model echoes what it
+        sees, and `monthly_obligations` in the prompt became `monthly_obligations` in a spoken
+        Telugu answer. The tool-call argument names stay canonical (TOOLS_SPEC names them).
+        """
+        context = {"application": {
+            "the loan you asked for (₹)": summary.get("loan_amount"),
+            "repayment period (months)": summary.get("tenure_months"),
+            "product": summary.get("product"),
+            "current status": summary.get("status"),
+            "stage": summary.get("lifecycle_state"),
+        }}
         values = ((record or {}).get("inputs") or {}).get("values") or {}
         if values:  # the borrower's OWN recorded data: income, EMIs, score, employment
-            context["your_recorded_inputs"] = values
+            context["your_recorded_inputs"] = {
+                "your monthly income (₹)": values.get("monthly_income"),
+                "your existing monthly EMI payments (₹)": values.get("monthly_obligations"),
+                "your credit score": values.get("credit_score"),
+                "how long you have been employed (months)": values.get("employment_months"),
+            }
         if record:
             context["decision"] = {
                 "outcome": F.outcome_plain(record, req.locale),
@@ -171,8 +199,8 @@ class OpenAgent:
         """Deterministic template when the loop cannot produce a valid draft."""
         outcome = F.outcome_plain(record, req.locale) if record else \
             "I cannot see a recorded decision for this application right now."
-        return (f"{outcome}\nI can share general steps that help, answer questions, "
-                f"or ask a person to review it.")
+        tail = FALLBACK_TAIL.get(req.locale, FALLBACK_TAIL["en"])
+        return f"{outcome}\n{tail}"
 
     # ------------------------------------------------------------------ history (restart-safe)
     def _conv_file(self, conv_id: str) -> Path:
@@ -390,6 +418,10 @@ class OpenAgent:
                         allowed |= set(F.grounded_numbers(None, extra=[what_if_out["offer"].get(k)
                                                                        for k in ("amount", "emi", "tenure_months")]))
                     allowed |= set(F.grounded_numbers(None, extra=list((args.get("changes") or {}).values())))
+                    # Every number the simulation produced is speakable: ratios, capacities and intermediate
+                    # figures come from the tool, so grounding only the offer fields made the guard reject
+                    # legitimate what-if answers (two retries, then the canned fallback).
+                    allowed |= set(G.numbers_in(json.dumps(out["result"], ensure_ascii=False)))
                     gate.allowed = allowed  # tool results may ground numbers the record lacked
                 if name == "improvement_plan" and out.get("result"):
                     plan = out["result"]

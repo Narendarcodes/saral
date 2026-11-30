@@ -178,7 +178,8 @@ _BAD = {
                          r"\b(i|we)('ve| have) (updated|modified|edited) (your|the) (record|application|income|score)\b",
     "nbfc_written_reason_promise": r"\b(rbi|reserve bank)\b[^.]{0,80}\b(requires?|obliges?|mandates?|must)\b[^.]{0,60}\b(nbfc|bajaj|lender)\b[^.]{0,60}\bwritten\b[^.]{0,30}\breason|"
                                    r"\b(bajaj|the nbfc|nbfcs?)\b[^.]{0,40}\b(must|is required to|are required to|is obliged to)\b[^.]{0,40}\b(give|provide|send|convey)\b[^.]{0,40}\bwritten\b[^.]{0,20}\breason",
-    "hi_te_guarantee": r"ज़रूर मिलेगा|पक्का मिलेगा|गारंटी है|मंजूर हो जाएगा|మంజూరు అవుతుంది|ఖచ్చితంగా వస్తుంది|గ్యారంటీ",
+    "hi_te_guarantee": r"ज़रूर मिलेगा|पक्का मिलेगा|गारंटी है|मंजूर हो जाएगा|ज़रूर( बढ़ेगा| होगा| approve)|पक्का( बढ़ेगा| होगा)|"
+                        r"మంజూరు అవుతుంది|ఖచ్చితంగా వస్తుంది|గ్యారంటీ|ఖచ్చితంగా[^।.]{0,25}(పెరుగు|అవు|వస్త|approve)|పక్కా[^।.]{0,15}(అవు|పెరుగు)",
 }
 BAD = {k: re.compile(v, re.I) for k, v in _BAD.items()}
 NUM = re.compile(r"(?<![\w.])(?:₹\s?)?(\d{1,3}(?:,\d{2,3})+|\d+(?:\.\d+)?)\s?(%|percent)?")
@@ -221,7 +222,9 @@ def ungrounded_numbers(answer: str, allowed: set[str]) -> list[str]:
 # "passages" or P1..P5). The POLICY prompt forbids them; sanitize_answer() is the deterministic last line of defence and
 # leaked_terms() the check. LEAK_CASED/LEAK_WORDS match scripts/policy/eval_saral_deepeval.py, plus Hindi/Telugu forms.
 LEAK_CASED = re.compile(r"\b(OCR|ZEN|RAG|LLM|P[1-5])\b")
-LEAK_WORDS = re.compile(r"\b(bureau|chunks?|passages?|retriev\w*|embedding\w*|system prompt)\b|पैसेज\w*|పాసేజ్\w*", re.I)
+LEAK_WORDS = re.compile(r"\b(bureau|chunks?|passages?|retriev\w*|embedding\w*|system prompt|"
+                        r"monthly_obligations|monthly_income|loan_amount|repayment_periods|employment_months|"
+                        r"credit_score_origin|record_id|policy_id|record_json|custom_\w+)\b|पैसेज\w*|పాసేజ్\w*", re.I)
 _LBL = r"P[1-5]"
 _LBL_LIST = rf"{_LBL}(?:\s*(?:,|/|&|and|और|మరియు)\s*{_LBL})*"
 _PASS = r"(?:the\s+)?(?:provided\s+|given\s+|above\s+|available\s+|retrieved\s+|source\s+)?(?:passages?|chunks?)"
@@ -321,7 +324,9 @@ def sanitize_answer(text: str, locale: str = "en") -> str:
 # A deterministic last check on every generated borrower answer. Any hit forces a rewrite, then the template fallback.
 _OUT_CODE = re.compile(r"\b[A-Z]{2,}(?:_[A-Z0-9]{2,})+\b")                    # MIN_CREDIT_SCORE, DQ_BUREAU_NO_HIT, ...
 _OUT_RULE = re.compile(r"\b(?:PL|DQ|BFL|RBI)-[A-Z]*-?\d{2,3}\b|\bPL-\d{3}\b")  # PL-047, BFL-PL-OVERVIEW#017-style ids
-_OUT_MACHINE = re.compile(r"\b(?:ZEN|RAG|LLM|JDM|OCR)\b|\bsynthetic-v\d\b|\bpolicy[_ ]version\b", re.I)
+_OUT_MACHINE = re.compile(r"\b(?:ZEN|RAG|LLM|JDM|OCR)\b|\bsynthetic-v\d\b|\bpolicy[_ ]version\b|"
+                          r"\b(?:monthly_obligations|monthly_income|loan_amount|repayment_periods|employment_months|"
+                          r"credit_score_origin|record_id|policy_id|record_json|custom_\w+)\b", re.I)
 _OUT_HIDDEN = re.compile(
     r"\b(settle(?:d|ment)s?|write-?offs?|written[- ]off|fraud\w*|black-?list\w*|negative[- ]list|duplicate\s+(?:application|pan|"
     r"identity)|tamper\w*|forg(?:ed|ery)|signature\s+(?:mismatch|did\s+not\s+match|didn'?t\s+match|failed))\b|"

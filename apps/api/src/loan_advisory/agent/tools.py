@@ -188,8 +188,14 @@ class DecisionTools:
         # A bureau-underwritten application may carry no local score; simulate from the value the
         # stored evaluation actually used, so the what-if is not an ERROR caused by a missing field.
         used = ((record or {}).get("inputs") or {}).get("values") or {}
+        # A bureau-underwritten application stores 0 as its local credit score placeholder, not None —
+        # from_frappe_doc rejects 0 (valid scores are 300..900), which turned every what-if on such an
+        # application into ERROR. Treat the 0 placeholder like a missing value and simulate from the
+        # score the stored evaluation actually used.
         base = {FIELD_TO_DOC[k]: used[k] for k in SCORED
-                if doc.get(FIELD_TO_DOC[k], doc.get(k)) in (None, "") and used.get(k) is not None}
+                if (doc.get(FIELD_TO_DOC[k], doc.get(k)) in (None, "")
+                 or (k == "credit_score" and doc.get(FIELD_TO_DOC[k], doc.get(k)) == 0))
+                and used.get(k) is not None}
         with obs.span("zen.simulate", kind="TOOL", **{"zen.engine": "zen-engine 2.1.2", "zen.fields": sorted(clean)}) as sp, _ZEN_LOCK:
             sim = simulate(application_ref, self.store, {FIELD_TO_DOC[k]: v for k, v in clean.items()}, base=base)
             _mark_sim(sp, sim["decision"], sim["policy"]["version"])
