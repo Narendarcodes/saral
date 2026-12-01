@@ -113,25 +113,6 @@
 	min-height: 0;
 }
 
-.assistant .log {
-	flex: 1;
-	overflow-y: auto;
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-	padding: 4px 2px 12px;
-	min-height: 140px;
-}
-
-.assistant .msg {
-	max-width: 88%;
-	padding: 10px 13px;
-	border-radius: 12px;
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-	font-size: var(--text-sm);
-}
-
 .assistant .msg.user {
 	align-self: flex-end;
 	background: var(--accent);
@@ -145,13 +126,6 @@
 	align-self: flex-start;
 	background: var(--info-soft);
 	border-bottom-left-radius: 4px;
-}
-
-.assistant .chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-	margin: 8px 0;
 }
 
 .assistant form.row {
@@ -566,14 +540,6 @@
 	color: var(--mute);
 }
 
-.assistant .progress__dot {
-	width: 8px;
-	height: 8px;
-	border-radius: 50%;
-	background: var(--accent);
-	flex: 0 0 auto;
-}
-
 .assistant .whatif-form {
 	border: 1px solid var(--line);
 	border-radius: 10px;
@@ -712,12 +678,6 @@
 .assistant .drawer-tab:hover,
 .assistant .drawer-tab:focus-visible {
 	background: var(--paper-2);
-}
-
-.assistant .drawer-tab--on {
-	background: var(--peach-soft);
-	border-color: var(--line-2);
-	color: var(--deep);
 }
 
 .assistant .chat {
@@ -936,24 +896,10 @@
 	animation: saral-pulse 1.1s ease-in-out infinite;
 }
 
-.assistant .run-steps {
-	margin: 0 0 8px;
-	font-size: var(--text-sm);
-	color: var(--muted);
-}
-
 .assistant .run-steps summary {
 	cursor: pointer;
 	width: fit-content;
 	border-radius: 6px;
-}
-
-.assistant .run-steps ol {
-	list-style: none;
-	margin: 6px 0 0;
-	padding: 0;
-	display: grid;
-	gap: 3px;
 }
 
 .assistant .typing {
@@ -1012,19 +958,6 @@
 
 .assistant .msg__card > * {
 	margin: 0;
-}
-
-.assistant .msg__card > .card-block,
-.assistant .msg__card > .whatif,
-.assistant .msg__card > .cites,
-.assistant .msg__card > .missing,
-.assistant .msg__card > .handoff,
-.assistant .msg__card > .plan,
-.assistant .msg__card > .notice {
-	border: 1px solid var(--line);
-	border-radius: 14px;
-	padding: 12px 14px;
-	background: var(--paper);
 }
 
 .assistant .msg__card h3 {
@@ -1097,12 +1030,6 @@
 	text-align: left;
 }
 
-.assistant .chip:hover,
-.assistant .chip:focus-visible {
-	background: var(--peach-soft);
-	border-color: var(--coral);
-}
-
 .assistant .chip:disabled {
 	opacity: 0.55;
 	cursor: not-allowed;
@@ -1167,11 +1094,6 @@
 	min-height: 44px;
 	border-radius: 999px;
 	padding-inline: 16px;
-}
-
-.assistant .composer .btn {
-	border-radius: 999px;
-	min-height: 44px;
 }
 
 .assistant .trust-line {
@@ -1305,10 +1227,7 @@
 		height: 100%;
 	}
 
-	.assistant .chat {
-		min-height: 0;
-		overflow: hidden;
-	}
+
 
 	.assistant .log {
 		flex: 1 1 0;

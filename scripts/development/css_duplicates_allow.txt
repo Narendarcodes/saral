@@ -1,0 +1,90 @@
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.alert--error
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.alert--info
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.alert--success
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.alert--warn
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.auth
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.auth__art
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.auth__help
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.auth__panel .auth__art
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.auth__points
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.auth__points li
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.avatar
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.btn--ghost
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.btn--ghost:hover
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.btn--quiet
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.btn--quiet:hover
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.btn--sm
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.btn:hover
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.btn[aria-busy="true"]
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.calculator
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.calculator__result
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.card--flush
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.card__foot
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.card__head
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.decision-meta
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.decision-outcome__art
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.decision-reasons
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.demo-flag
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.eligibility__form
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.empty__art
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.faq
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.form-section__head
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.form-section__head h2
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.identity-card__top
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.metric__value, .stat__value
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.mono
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.nav-menu
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.page-head p
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.page-head--art
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.page-head__art
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.rail__abbr
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.rail__foot
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.rail__label
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.rail__link
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.rail__link:hover
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.rail__user
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.repayment-row__month
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.result-card
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.skeleton
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.skeleton::after
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.stage-art
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.stage-stepper li[data-state="current"]
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.stage-stepper__num
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.topbar
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.workspace
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		/* ---------- Dashboard ---------- */ .dashboard
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		:focus-visible
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		body .msg.bot
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		body .msg.user
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		dl.detail--rows div
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		th, td
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		thead th
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css	@container (max-width: 760px)	.table-wrap--stack td
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css	@container (max-width: 760px)	.table-wrap--stack td::before
+apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css	@container (max-width: 760px)	.table-wrap--stack tr
+apps/web/assistant/src/assistant.css		.assistant .appctx
+apps/web/assistant/src/assistant.css		.assistant .chat
+apps/web/assistant/src/assistant.css		.assistant .chat-empty h3
+apps/web/assistant/src/assistant.css		.assistant .chat-empty__art
+apps/web/assistant/src/assistant.css		.assistant .chip
+apps/web/assistant/src/assistant.css		.assistant .composer form.row
+apps/web/assistant/src/assistant.css		.assistant .composer input
+apps/web/assistant/src/assistant.css		.assistant .drawer-tab
+apps/web/assistant/src/assistant.css		.assistant .followups
+apps/web/assistant/src/assistant.css		.assistant .log
+apps/web/assistant/src/assistant.css		.assistant .md .md-h
+apps/web/assistant/src/assistant.css		.assistant .msg.bot
+apps/web/assistant/src/assistant.css		.assistant .msg.user
+apps/web/assistant/src/assistant.css		.assistant .msg__card
+apps/web/assistant/src/assistant.css		.assistant .msg__card h3
+apps/web/assistant/src/assistant.css		.assistant .progress__dot
+apps/web/assistant/src/assistant.css		.assistant .progress__step--current
+apps/web/assistant/src/assistant.css		.assistant .run-steps summary
+apps/web/assistant/src/assistant.css		.assistant .synthetic
+apps/web/assistant/src/assistant.css		.assistant .trust-line
+apps/web/assistant/src/assistant.css		.assistant .whatif-panel
+apps/web/assistant/src/assistant.css		.assistant th, .assistant td
+apps/web/assistant/src/assistant.css		.assistant__grid
+apps/web/assistant/src/assistant.css		.assistant__toolbar
+apps/web/assistant/src/assistant.css		/* Empty conversation */ .assistant .chat-empty
+apps/web/assistant/src/assistant.css	@media (max-width: 767px)	.assistant__aside.tools-drawer
