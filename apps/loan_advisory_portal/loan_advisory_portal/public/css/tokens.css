@@ -1,0 +1,124 @@
+/* Saral design tokens: the single source for colour, type, space and shape.
+   Loaded before portal.css by templates/portal/base.html; the assistant island reads the same variables. */
+
+:root {
+	/* Core surfaces */
+	--paper: #f7f3ee;
+	--paper-2: #f1eae3;
+	--card: #ffffff;
+
+	/* Text */
+	--ink: #241c1b;
+	--ink-2: #4a403c;
+	--muted: #71665f;
+	--faint: #9a8e87;
+
+	/* Borders */
+	--line: #e3d8cf;
+	--line-2: #d3c5ba;
+
+	/* Brand */
+	--coral: #fe7d6b;
+	--coral-2: #fd736e;
+	--deep: #b23a2e;
+	--peach: #ff8f68;
+	--peach-soft: #fdece6;
+
+	/* Tints and lines for state panels (were raw hex in components) */
+	--ok-line: #c8dccd;
+	--ok-strong: #245940;
+	--bad-line: #e5c2bc;
+	--bad-tint: #ffd9cf;
+	--bad-tint-strong: #fecdca;
+	--bad-ink: #9a2f24;
+	--bad-strong: #6f2821;
+	--warn-line: #e6d3ae;
+	--info-line: #ccd9e2;
+	--line-3: #c2b2a6;
+	--coral-line: #f5b9a3;
+	--highlight: #fedf89;
+	--paper-warm: #fffaf6;
+
+	/* Secondary tones */
+	--sage: #7d8b6d;
+	--sage-soft: #e7ebdf;
+	--amber: #c98a2e;
+
+	/* Semantic states */
+	--ok: #2f6e4f;
+	--ok-soft: #e4efe7;
+	--warn: #8a5a12;
+	--warn-soft: #f7ecd8;
+	--bad: #9c3a32;
+	--bad-soft: #f6e2de;
+	--info: #3f5568;
+	--info-soft: #e8eef2;
+
+	/* Shape and depth */
+	/* v2: tight radii, no resting shadows. Structure comes from type, space and hairlines. */
+	--radius: 8px;
+	--radius-sm: 6px;
+	--radius-xs: 4px;
+	--surface: var(--card); /* raised work areas */
+	--shadow: 0 1px 2px rgb(36 28 27 / 5%), 0 10px 24px -10px rgb(36 28 27 / 16%); /* floating things only: menus, dialogs, sheets */
+	--ring: 0 0 0 3px rgb(178 58 46 / 18%); /* focus ring, --deep at 18% */
+	--active: #ebe4dc; /* neutral selected fill (nav), one step from --paper-2 */
+
+	/* Motion */
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--dur: 180ms;
+
+	/* Spacing */
+	--s1: 4px;
+	--s2: 8px;
+	--s3: 12px;
+	--s4: 16px;
+	--s5: 24px;
+	--s6: 32px;
+	--s7: 48px;
+	--s8: 64px;
+
+	/* Type */
+	/* Type scale: 12 / 14 / 16 / 20 / 24 / 32. Body is --text-md. */
+	--text-xs: 12px;
+	--text-sm: 14px;
+	--text-md: 16px;
+	--text-lg: 20px;
+	--text-xl: 24px;
+	--text-2xl: 32px;
+	--leading-xs: 16px;
+	--leading-sm: 20px;
+	--leading-md: 24px;
+	--leading-lg: 28px;
+	--leading-xl: 32px;
+	--leading-2xl: 40px;
+
+	--font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+	--font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+	/* Technical metadata (references, dates) uses Sora with tabular figures; Space Grotesk was dropped
+	   so the portal ships exactly two families. */
+	--font-mono: "Sora", "Segoe UI", system-ui, sans-serif;
+
+	/* Shell */
+	--rail: 240px;
+	--rail-md: 216px;
+	--rail-sm: 72px;
+	--page-max: 1200px;
+	--page-pad: 40px;
+
+	/* Legacy variable names still referenced by the assistant island and older pages.
+	   They now resolve to the frozen palette. */
+	--bg: var(--paper);
+	--mute: var(--muted);
+	--line-strong: var(--line-2);
+	--accent: var(--coral);
+	--accent-ink: var(--deep);
+	--accent-soft: var(--peach-soft);
+	--fail: var(--bad);
+	--fail-bg: var(--bad-soft);
+	--pass: var(--ok);
+	--pass-bg: var(--ok-soft);
+	--warn-bg: var(--warn-soft);
+
+	color-scheme: light;
+}
