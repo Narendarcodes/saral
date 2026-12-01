@@ -98,3 +98,7 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Bundle budget
+        if: matrix.package == 'apps/web/assistant'
+        run: npm run budget

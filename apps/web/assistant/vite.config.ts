@@ -10,16 +10,6 @@ const outDir = fileURLToPath(
 
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
-  resolve: {
-    // CopilotKit lazily imports KaTeX's stylesheet and inlines its fonts. The island renders plain
-    // answers, so swapping it for an empty stylesheet keeps ~1.4 MB of fonts out of the portal.
-    alias: [
-      {
-        find: /^katex\/dist\/.*\.css$/,
-        replacement: fileURLToPath(new URL("./src/empty.css", import.meta.url)),
-      },
-    ],
-  },
   define: {
     // Library mode leaves dependency reads of `process.env.NODE_ENV` for the host to provide;
     // a browser has no `process`, so the bundle died before React mounted.
@@ -28,8 +18,7 @@ export default defineConfig(({ mode }) => ({
   build: {
     outDir,
     emptyOutDir: true,
-    // Library mode inlines assets by default, which turns the KaTeX font faces into a 1.4 MB
-    // stylesheet. Emit them as files instead; the CSS references them relatively.
+    // Emit any asset as a file rather than inlining it into the stylesheet.
     assetsInlineLimit: 0,
     lib: {
       entry: fileURLToPath(new URL("./src/main.tsx", import.meta.url)),

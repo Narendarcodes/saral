@@ -19,7 +19,7 @@ Guidance for coding agents (and people) working in this repository.
 | Path | What it is |
 |---|---|
 | `apps/loan_advisory_portal/` | Frappe app: borrower portal pages (`www/`), shell (`templates/portal/base.html`), styles (`public/css/portal.css`), page scripts (`public/js/pages/`), APIs (`api/`), doctypes |
-| `apps/web/assistant/` | React 19 chat island (CopilotKit / AG-UI). Builds into the portal's `public/js/assistant/` |
+| `apps/web/assistant/` | React 19 chat island (AG-UI client). Builds into the portal's `public/js/assistant/` |
 | `apps/runtime/` | Node gateway: CopilotKit runtime in front of the FastAPI AG-UI endpoint |
 | `apps/api/src/loan_advisory/` | FastAPI service and LangGraph agent |
 | `decision_engine/` | ZEN rules engine and policies (frozen for UI work) |

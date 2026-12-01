@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { UseAgentUpdate, useAgent } from "@copilotkit/react-core/v2";
+import { useAgent } from "./agent";
 
 import type { AssistantContext } from "./context";
 import type { Locale } from "./types";
@@ -28,11 +28,7 @@ function storedMessages(detail: { messages: { role: "user" | "assistant"; text: 
 }
 
 export function Island({ context }: { context: AssistantContext }) {
-  const { agent, isReady } = useAgent({
-    agentId: "advisory",
-    updates: [UseAgentUpdate.OnMessagesChanged, UseAgentUpdate.OnStateChanged, UseAgentUpdate.OnRunStatusChanged],
-    throttleMs: 60,
-  });
+  const { agent, isReady } = useAgent();
   const [thread, setThread] = useState(() => threadFor(context.user, context.application));
   const [history, setHistory] = useState<Conversation[]>([]);
   const [historyError, setHistoryError] = useState<string | null>(null);
