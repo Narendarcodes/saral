@@ -49,6 +49,10 @@ jobs:
           big=$(git ls-files -z docs | xargs -0 stat -c '%s %n' | awk '$1 > 1048576 {print $2}')
           if [ -n "$big" ]; then echo "Files over 1 MB under docs/:"; echo "$big"; exit 1; fi
 
+      - name: CSS duplicate ratchet
+        # Allow-list shrinks to empty under spec S06; a new duplicated selector fails.
+        run: python scripts/development/css_duplicates.py --check
+
       - name: Lint
         run: python -m ruff check .
 
