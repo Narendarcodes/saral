@@ -50,3 +50,5 @@ Put this folder in the repo as `docs/specs/`. Each spec also exists as its own f
 | [S20](S20-copy-catalogue-and-localised-chat-chrome.md) | Copy catalogue and localised chat chrome | 4 | [S12](S12-empty-state-and-starters.md) | M |
 | [S21](S21-agent-hooks-and-ui-map.md) | Agent hooks and UI map | 4 | S08, S15 | S |
 | [S22](S22-visual-and-accessibility-regression-gate.md) | Visual and accessibility regression gate | 4 | S08, S15 | M |
+
+> **S07 decided (1 Dec 2026): No-go.** Astryx adds about 211 KB gzip against a 60 KB budget. S08–S14 build hand-made components that follow Astryx anatomy. See [ADR-001](decisions/ADR-001-astryx.md).
