@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import type { AbstractAgent, Message } from "@copilotkit/react-core/v2";
+import type { AbstractAgent, Message } from "./agent";
 
 import type { Locale, PublicState } from "./types";
 import { buildBlocks, renderBlock, type GenUiBlock, type GenUiContext } from "./genui/registry";

@@ -1,7 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AbstractAgent } from "@copilotkit/react-core/v2";
+import type { AbstractAgent } from "./agent";
 
 import type { AssistantContext } from "./context";
 
@@ -41,8 +41,7 @@ vi.mock("./voice-panel", () => ({ VoicePanel: () => null }));
 
 const agentHolder = vi.hoisted(() => ({ current: undefined as unknown as AbstractAgent }));
 
-vi.mock("@copilotkit/react-core/v2", () => ({
-  UseAgentUpdate: { OnMessagesChanged: "messages", OnStateChanged: "state", OnRunStatusChanged: "status" },
+vi.mock("./agent", () => ({
   useAgent: () => ({ agent: agentHolder.current, isReady: true }),
 }));
 
