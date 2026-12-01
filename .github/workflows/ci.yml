@@ -3,8 +3,8 @@ name: CI
 on:
   push:
     branches: [main]
+  # Every PR, including stacked spec PRs that target another spec branch.
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
