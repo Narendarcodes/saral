@@ -47,7 +47,7 @@ SPA shell, no second auth stack, and no client-built ownership.
 
 `tests/e2e/borrower_views.cjs` captures 17 views at 1440, 1280, 1024, 768 and
 390 (85 PNGs) into `docs/borrower-frontend/screenshots/`, with per-view
-measurements in `_summary.json`.
+measurements in `_summary.json`. These are not committed; see [evidence.md](evidence.md).
 
 | # | View | Route | Notes |
 | --- | --- | --- | --- |
