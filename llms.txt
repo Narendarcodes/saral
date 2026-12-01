@@ -15,6 +15,7 @@ which is demo-grade authentication.
 - [README](README.md): what Saral does, how it fits, how to run it, evaluation results, limitations
 - [AGENTS.md](AGENTS.md): rules, repository map, run and test commands for coding agents
 - [APPROACH.md](APPROACH.md): design decisions and why
+- [Spec pack](docs/specs/README.md): UI / UX / DX / AX work, one spec per PR
 - [Reviewer guide](docs/DEMO_GUIDE.md): test accounts and one synthetic applicant per decision path
 
 ## Architecture
