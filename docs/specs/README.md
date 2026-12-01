@@ -1,5 +1,7 @@
 # Saral spec pack
 
+> **Start with [HANDOFF.md](HANDOFF.md)**: what is done, the PR merge order, and the next three specs.
+
 # How to use this pack
 
 This pack turns the audit into 22 independent specs. **One agent takes one spec, ships one PR, and stops.** Specs are ordered; take the lowest-numbered spec whose dependencies are merged.
