@@ -14,6 +14,7 @@
 {%- if name == 'eligibility' %}<path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l3.5-4.5"/><path d="M4 19h16"/>{%- endif %}
 {%- if name == 'kyc' %}<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 15.5c.6-1.4 1.6-2 3-2s2.4.6 3 2M14.5 10h3M14.5 13h3"/>{%- endif %}
 {%- if name == 'servicing' %}<rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/>{%- endif %}
+{%- if name == 'more' %}<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="2.8"/>{%- endif %}
 {%- if name == 'menu' %}<path d="M4 7h16M4 12h16M4 17h16"/>{%- endif %}
 </svg>
 {%- endmacro -%}
@@ -25,17 +26,12 @@
 {%- endmacro -%}
 {%- macro footer_block() -%}
 <footer class="site-footer">
-	<div class="site-footer__inner">
-		<span class="site-footer__trust">Understand your loan decision. A person decides.</span>
-		<span class="spacer"></span>
-		<span>We never ask for your password by email, phone or chat.</span>
-	</div>
+	<span class="site-footer__trust">Understand your loan decision. A person decides.</span>
 	<nav class="site-footer__links" aria-label="Help and notices">
-		<a href="/borrower/help"{% if active_page == "help" %} aria-current="page"{% endif %}>Help</a>
-		<a href="/borrower/products"{% if active_page == "products" %} aria-current="page"{% endif %}>Loan products</a>
-		<a href="/borrower/terms"{% if active_page == "terms" %} aria-current="page"{% endif %}>Terms of use</a>
-		<a href="/borrower/privacy"{% if active_page == "privacy" %} aria-current="page"{% endif %}>Privacy notice</a>
-		<a class="site-footer__credit" href="/borrower/help#illustrations">About the illustrations</a>
+		<a href="/borrower/help">Help</a>
+		<a href="/borrower/products">Products</a>
+		<a href="/borrower/terms">Terms</a>
+		<a href="/borrower/privacy">Privacy</a>
 	</nav>
 </footer>
 {%- endmacro -%}
@@ -82,50 +78,48 @@
 
 			<nav class="rail__nav" aria-label="Main">
 				<div class="rail__group">
-					{{ rail_link('/borrower', 'applications', 'Dashboard', 'dashboard') }}
-					{{ rail_link('/borrower#applications', 'application', 'My applications', 'applications') }}
-					{{ rail_link('/borrower/apply', 'apply', 'New application', 'apply') }}
+					{{ rail_link('/borrower', 'applications', 'Home', 'dashboard', ['applications', 'application']) }}
 					{{ rail_link('/borrower/assistant', 'assistant', 'Assistant', 'assistant') }}
 					{{ rail_link('/borrower/documents', 'documents', 'Documents', 'documents') }}
+					{{ rail_link('/borrower/apply', 'apply', 'Apply', 'apply') }}
 					{{ rail_link('/borrower/profile', 'profile', 'Profile', 'profile') }}
-					{{ rail_link('/borrower/help', 'help', 'Help & Feedback', 'help', ['help', 'feedback']) }}
 				</div>
-				<div class="rail__group">
-					<p class="rail__label" id="rail-more">More</p>
-					{{ rail_link('/borrower/products', 'products', 'Loan products', 'products') }}
-					{{ rail_link('/borrower/eligibility', 'eligibility', 'Check eligibility', 'eligibility') }}
-					{{ rail_link('/borrower/kyc', 'kyc', 'Identity check', 'kyc') }}
-					{{ rail_link('/borrower/servicing', 'servicing', 'Repayments', 'servicing') }}
-				</div>
+				<details class="rail__more"{% if active_page in ['products', 'eligibility', 'kyc', 'servicing', 'help', 'feedback'] %} open{% endif %}>
+					<summary class="rail__link" title="More">
+						<span class="rail__abbr" aria-hidden="true">{{ icon('more') }}</span>
+						<span class="rail__text">More</span>
+					</summary>
+					<div class="rail__group">
+						{{ rail_link('/borrower/products', 'products', 'Loan products', 'products') }}
+						{{ rail_link('/borrower/eligibility', 'eligibility', 'Check eligibility', 'eligibility') }}
+						{{ rail_link('/borrower/kyc', 'kyc', 'Identity check', 'kyc') }}
+						{{ rail_link('/borrower/servicing', 'servicing', 'Repayments', 'servicing') }}
+						{{ rail_link('/borrower/help', 'help', 'Help', 'help', ['help', 'feedback']) }}
+					</div>
+				</details>
 			</nav>
 
-			<div class="rail__foot">
-				<div class="rail__user">
+			<details class="rail__foot rail__account">
+				<summary class="rail__user" title="Account">
 					<span class="avatar" aria-hidden="true">{{ boot.get('initials') or '?' }}</span>
 					<span class="rail__user-text">
-						<span class="rail__user-name">{{ boot.get('full_name') or 'Signed in' }}</span>
-						<span class="rail__user-meta">Signed in</span>
+						<span class="rail__user-name">{{ boot.get('full_name') or 'Account' }}</span>
 					</span>
-				</div>
+				</summary>
 				<button type="button" class="rail__link" data-action="logout" title="Log out">
 					<span class="rail__abbr" aria-hidden="true">{{ icon('logout') }}</span>
 					<span class="rail__text">Log out</span>
 				</button>
-			</div>
+			</details>
 		</aside>
 
 		<div class="shell__main">
 			<header class="topbar">
 				<a class="topbar__brand" href="/borrower">
 					<img class="brand__mark" src="/assets/loan_advisory_portal/brand/saral-mark.svg" alt="" width="38" height="38">
-					<span>Saral</span>
+					<span class="sr-only">Saral</span>
 				</a>
-				<nav class="topbar__nav" aria-label="Main">
-					<a href="/borrower"{% if active_page == "applications" %} aria-current="page"{% endif %}>Applications</a>
-					<a href="/borrower/apply"{% if active_page == "apply" %} aria-current="page"{% endif %}>Apply</a>
-					<a href="/borrower/documents"{% if active_page == "documents" %} aria-current="page"{% endif %}>Documents</a>
-					<a href="/borrower/assistant"{% if active_page == "assistant" %} aria-current="page"{% endif %}>Assistant</a>
-				</nav>
+				<span class="topbar__title">{{ title or "Saral" }}</span>
 				<span class="topbar__spacer"></span>
 				<button type="button" class="nav-menu" data-action="nav-toggle" aria-controls="portal-rail" aria-expanded="false">{{ icon('menu') }}<span>Menu</span></button>
 			</header>
@@ -141,7 +135,7 @@
 					<a href="/borrower/products"{% if active_page == "products" %} aria-current="page"{% endif %}>Loan products</a>
 					<a href="/borrower/help"{% if active_page == "help" %} aria-current="page"{% endif %}>Help</a>
 					{%- if signed_in %}
-					<a href="/borrower">My applications</a>
+					<a href="/borrower">Home</a>
 					<button type="button" class="nav-signout" data-action="logout">Sign out</button>
 					{%- else %}
 					{%- if active_page != "login" %}
@@ -185,10 +179,10 @@
 	</div>
 
 	<div class="nav-scrim" data-action="nav-close" hidden></div>
-	<nav class="tabbar" aria-label="Quick links">
-		<a href="/borrower"{% if active_page == 'applications' %} aria-current="page"{% endif %}><span class="tabbar__abbr" aria-hidden="true">{{ icon('dashboard') }}</span>Home</a>
-		<a href="/borrower/apply"{% if active_page == 'apply' %} aria-current="page"{% endif %}><span class="tabbar__abbr" aria-hidden="true">{{ icon('apply') }}</span>Apply</a>
+	<nav class="tabbar" aria-label="Main">
+		<a href="/borrower"{% if active_page in ['applications', 'application'] %} aria-current="page"{% endif %}><span class="tabbar__abbr" aria-hidden="true">{{ icon('dashboard') }}</span>Home</a>
 		<a href="/borrower/assistant"{% if active_page == 'assistant' %} aria-current="page"{% endif %}><span class="tabbar__abbr" aria-hidden="true">{{ icon('assistant') }}</span>Assistant</a>
+		<a href="/borrower/apply"{% if active_page == 'apply' %} aria-current="page"{% endif %}><span class="tabbar__abbr" aria-hidden="true">{{ icon('apply') }}</span>Apply</a>
 		<a href="/borrower/documents"{% if active_page == 'documents' %} aria-current="page"{% endif %}><span class="tabbar__abbr" aria-hidden="true">{{ icon('documents') }}</span>Documents</a>
 		<button type="button" data-action="nav-toggle" aria-controls="portal-rail" aria-expanded="false"><span class="tabbar__abbr" aria-hidden="true">{{ icon('menu') }}</span>More</button>
 	</nav>

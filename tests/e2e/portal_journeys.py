@@ -328,8 +328,10 @@ def main():
                     overflows[path] = phone.evaluate("document.documentElement.scrollWidth - window.innerWidth")
                 check("no signed-in page overflows a 390px viewport", max(overflows.values()) <= 1, overflows)
                 phone.goto(base + "/borrower", wait_until="networkidle")
-                # Only one main-nav region is visible per breakpoint: rail, topbar, site-nav or tabbar.
-                links = phone.locator('nav[aria-label="Main"] a:visible').count()
+                # S15: one "Main" nav is visible per breakpoint (rail on desktop, tab bar on phones).
+                mains = phone.locator('nav[aria-label="Main"]:visible').count()
+                check("exactly one main nav is visible on a narrow viewport", mains == 1, mains)
+                links = phone.locator('nav[aria-label="Main"]:visible :is(a, button)').count()
                 check("the portal nav stays usable on a narrow viewport", links >= 5, links)
                 phone.screenshot(path=shots("09-mobile-dashboard.png"), full_page=True)
             finally:
