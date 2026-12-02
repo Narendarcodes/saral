@@ -276,7 +276,7 @@ class Fixtures:
 			ctx.update(active_page="login", title="Sign in", redirect_to="/borrower", demo=False)
 			return "www/login.html", ctx
 		if path in ("/borrower", "/borrower/"):
-			ctx.update(active_page="applications", title="My applications")
+			ctx.update(active_page="applications", title="Home")
 			return "www/borrower/index.html", ctx
 		if path == "/borrower/apply":
 			ctx.update(active_page="apply", title="New application",

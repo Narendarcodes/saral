@@ -5,4 +5,4 @@ base_template_path = "templates/portal/base.html"
 
 
 def get_context(context):
-	return borrower_page(context, "applications", "My applications")
+	return borrower_page(context, "applications", "Home")

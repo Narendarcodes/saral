@@ -39,7 +39,6 @@ apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.page-head
 apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.page-head__art
 apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.rail__abbr
 apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.rail__foot
-apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.rail__label
 apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.rail__link
 apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.rail__link:hover
 apps/loan_advisory_portal/loan_advisory_portal/public/css/portal.css		.rail__user

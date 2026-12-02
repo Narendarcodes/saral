@@ -394,16 +394,6 @@ img.brand__mark {
 	gap: 2px;
 }
 
-.rail__label {
-	padding: 0 12px;
-	font-family: var(--font-mono);
-	font-size: var(--text-xs);
-	font-weight: 600;
-	letter-spacing: 0.13em;
-	text-transform: uppercase;
-	color: var(--muted);
-}
-
 .rail__link {
 	display: flex;
 	align-items: center;
@@ -488,11 +478,6 @@ img.brand__mark {
 	white-space: nowrap;
 }
 
-.rail__user-meta {
-	font-size: var(--text-xs);
-	color: var(--muted);
-}
-
 .avatar {
 	display: grid;
 	place-items: center;
@@ -544,33 +529,6 @@ img.brand__mark {
 
 .topbar__spacer {
 	flex: 1;
-}
-
-.topbar__nav {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 2px;
-	margin-left: var(--s2);
-}
-
-.topbar__nav a {
-	padding: 8px 12px;
-	border-radius: 999px;
-	font-size: var(--text-sm);
-	font-weight: 600;
-	color: var(--muted);
-	text-decoration: none;
-}
-
-.topbar__nav a:hover {
-	background: var(--paper-2);
-	color: var(--ink);
-}
-
-.topbar__nav a[aria-current="page"] {
-	background: var(--card);
-	color: var(--ink);
 }
 
 .nav-signout {
@@ -666,6 +624,11 @@ img.brand__mark {
 /* Footer */
 
 .site-footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 18px;
 	border-top: 1px solid var(--line);
 	background: var(--paper-2);
 	padding: 20px var(--page-pad);
@@ -673,22 +636,10 @@ img.brand__mark {
 	color: var(--muted);
 }
 
-.site-footer__inner {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px 24px;
-	width: 100%;
-	max-width: var(--page-max);
-	margin: 0 auto;
-}
-
 .site-footer__links {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 4px 18px;
-	width: 100%;
-	max-width: var(--page-max);
-	margin: 8px auto 0;
 }
 
 .site-footer__links a {
@@ -3661,7 +3612,6 @@ body .assistant__head h2 {
 	}
 
 	.rail__brand-text,
-	.rail__label,
 	.rail__text,
 	.rail__user-text {
 		position: absolute;
@@ -3842,10 +3792,6 @@ body .assistant__head h2 {
 		display: grid;
 	}
 
-	.topbar__nav {
-		display: none;
-	}
-
 	body[data-signed-in="true"] .site-footer {
 		padding-bottom: 28px;
 	}
@@ -3871,10 +3817,6 @@ body .assistant__head h2 {
 
 	.site-footer {
 		padding-inline: var(--page-pad);
-	}
-
-	.site-footer .spacer {
-		display: none;
 	}
 
 	.public-header__inner {
@@ -4268,7 +4210,6 @@ body .assistant__head h2 {
 	}
 
 	body.nav-open .rail .rail__brand-text,
-	body.nav-open .rail .rail__label,
 	body.nav-open .rail .rail__text,
 	body.nav-open .rail .rail__user-text {
 		position: static;
@@ -4319,10 +4260,6 @@ body .assistant__head h2 {
 	max-width: 70%;
 	height: auto;
 	margin: 0 auto var(--s3);
-}
-
-.site-footer__credit {
-	font-size: var(--text-xs);
 }
 
 /* Three-stage application stepper */
@@ -4542,7 +4479,6 @@ body .assistant__head h2 {
 }
 
 @container (max-width: 760px) {
-
 
 	.table-wrap--stack table,
 	.table-wrap--stack tbody,
@@ -4829,7 +4765,6 @@ body .assistant {
 
 .metric__label,
 .stat__label,
-.rail__label,
 thead th,
 .label-caps {
 	font-family: var(--font-body);
@@ -4940,11 +4875,6 @@ textarea {
 .rail__link:hover .rail__abbr {
 	background: transparent;
 	color: inherit;
-}
-
-.rail__label {
-	padding: 0 10px;
-	font-size: var(--text-xs);
 }
 
 .rail__foot {
@@ -6736,4 +6666,38 @@ textarea:focus-visible {
 	.first-guide__steps {
 		grid-template-columns: 1fr;
 	}
+}
+
+/* S15: one navigation. Rail on desktop with a collapsible "More"; avatar opens the account menu.
+   Phones keep a title-only top bar and the tab bar; both menu buttons open the rail as a sheet. */
+.rail__more > summary,
+.rail__account > summary {
+	list-style: none;
+}
+
+.rail__more > summary::-webkit-details-marker,
+.rail__account > summary::-webkit-details-marker {
+	display: none;
+}
+
+.rail__more[open] > summary .rail__abbr {
+	color: var(--ink);
+}
+
+.rail__more > .rail__group {
+	margin-top: 2px;
+}
+
+.rail__account > summary {
+	cursor: pointer;
+}
+
+.topbar__title {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var(--text-md);
+	font-weight: 700;
+	color: var(--ink);
 }
