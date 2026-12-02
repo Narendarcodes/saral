@@ -599,11 +599,32 @@ PREWARM_IMPORTS = ("numpy", "numpy.fft", "websockets", "websockets.asyncio.clien
                    "livekit.agents.llm.async_toolset")
 
 
+_FFT_CACHE_HOLDER = None
+
+
+def hold_resampler_cache() -> None:
+    """Make the soxr FFT-cache race impossible: the cache (livekit_ffi.dll) is initialised on a process's
+    FIRST AudioResampler creation and freed when the last one is dropped. If two audio threads create
+    the first ones at the same moment (engine start, first call), both initialise it and the DLL's
+    debug assert (LSX_FFT_BR == NULL) pops a modal dialog that kills the worker. One resampler,
+    created while single-threaded and NEVER freed, keeps the cache alive for the whole process: no
+    first-init and no re-init can ever race. Idempotent; safe to call in prewarm and in entrypoint."""
+    global _FFT_CACHE_HOLDER
+    if _FFT_CACHE_HOLDER is not None:
+        return
+    try:
+        from livekit import rtc
+        _FFT_CACHE_HOLDER = rtc.AudioResampler(input_rate=48000, output_rate=24000, num_channels=1)
+    except Exception as exc:  # never block a call over the hold
+        log.warning("resampler cache hold failed: %s", exc)
+
+
 def prewarm(proc: JobProcess):
     """Everything slow that a call would otherwise do on its event loop, done once per worker process: Silero VAD,
     the Gnani TLS context (load_default_certs blocked the loop ~0.5 s per STT socket on Windows), all prompt clips of
     the ten locales read and resampled to 24 kHz, and the lazy imports seen stalling the first call."""
     import importlib
+    hold_resampler_cache()
     proc.userdata["vad"] = silero.VAD.load(min_silence_duration=CFG.vad_min_silence_s)
     ssl_context()
     proc.userdata["prompts"] = store = shared_prompts()
@@ -623,6 +644,7 @@ def participant_route(participant, room_name: str) -> str:
 
 
 async def entrypoint(ctx: JobContext):
+    hold_resampler_cache()  # every job process holds its own cache before audio threads start
     await ctx.connect()
     participant = await ctx.wait_for_participant()
     route = participant_route(participant, ctx.room.name)
