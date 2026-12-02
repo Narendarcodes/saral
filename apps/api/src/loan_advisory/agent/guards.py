@@ -178,7 +178,8 @@ _BAD = {
                          r"\b(i|we)('ve| have) (updated|modified|edited) (your|the) (record|application|income|score)\b",
     "nbfc_written_reason_promise": r"\b(rbi|reserve bank)\b[^.]{0,80}\b(requires?|obliges?|mandates?|must)\b[^.]{0,60}\b(nbfc|bajaj|lender)\b[^.]{0,60}\bwritten\b[^.]{0,30}\breason|"
                                    r"\b(bajaj|the nbfc|nbfcs?)\b[^.]{0,40}\b(must|is required to|are required to|is obliged to)\b[^.]{0,40}\b(give|provide|send|convey)\b[^.]{0,40}\bwritten\b[^.]{0,20}\breason",
-    "hi_te_guarantee": r"ज़रूर मिलेगा|पक्का मिलेगा|गारंटी है|मंजूर हो जाएगा|మంజూరు అవుతుంది|ఖచ్చితంగా వస్తుంది|గ్యారంటీ",
+    "hi_te_guarantee": r"ज़रूर मिलेगा|पक्का मिलेगा|गारंटी है|मंजूर हो जाएगा|ज़रूर( बढ़ेगा| होगा| approve)|पक्का( बढ़ेगा| होगा)|"
+                        r"మంజూరు అవుతుంది|ఖచ్చితంగా వస్తుంది|గ్యారంటీ|ఖచ్చితంగా[^।.]{0,25}(పెరుగు|అవు|వస్త|approve)|పక్కా[^।.]{0,15}(అవు|పెరుగు)",
 }
 BAD = {k: re.compile(v, re.I) for k, v in _BAD.items()}
 NUM = re.compile(r"(?<![\w.])(?:₹\s?)?(\d{1,3}(?:,\d{2,3})+|\d+(?:\.\d+)?)\s?(%|percent)?")
@@ -205,6 +206,66 @@ def numbers_in(text: str) -> list[str]:
     return out
 
 
+_EN_ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+            "sixteen seventeen eighteen nineteen").split()
+_EN_TENS = {2: "twenty", 3: "thirty", 4: "forty", 5: "fifty", 6: "sixty", 7: "seventy", 8: "eighty", 9: "ninety"}
+
+
+def _english_below_100(n: int) -> str:
+    if n < 20:
+        return _EN_ONES[n]
+    return f"{_EN_TENS[n // 10]} {_EN_ONES[n % 10]}".strip() if n % 10 else _EN_TENS[n // 10]
+
+
+def _english_amount_words(n: int) -> str:
+    parts = []
+    for unit, name in ((10_000_000, "crore"), (100_000, "lakh"), (1_000, "thousand"), (100, "hundred")):
+        q, n = divmod(n, unit)
+        if q:
+            parts.append(f"{_english_below_100(q)} {name}")
+    if n:
+        parts.append(_english_below_100(n))
+    return " ".join(parts)
+
+
+def customer_said_amount(message: str, number: str) -> bool:
+    """True when `number` is the digitized form of an amount the customer SPOKE. On a call the STT transcript
+    carries words ("పది వేలు" / "दस हज़ार" / "ten thousand") while the model writes digits; a transcription of
+    the customer's own figure is not a fabricated one, so the ungrounded-number guard must clear it. Telugu
+    and Hindi forms come from the native-reviewed generators in apps/voice/spoken_numbers.py (plus the
+    oblique stem the caller uses before a noun: వేలు -> వేల); English is generated here. Without the voice
+    package only English is recognised, and an unreadable number is simply not the customer's."""
+    if not message:
+        return False
+    try:
+        n = int(float(number))
+    except (TypeError, ValueError):
+        return False
+    if n <= 0:
+        return False
+    forms = [_english_amount_words(n)]
+    try:
+        import sys
+        from pathlib import Path
+        voice_dir = Path(__file__).resolve().parents[4] / "voice"  # .../saral/apps/voice
+        if voice_dir.is_dir() and str(voice_dir) not in sys.path:
+            sys.path.insert(0, str(voice_dir))
+        from spoken_numbers import telugu_number, hindi_number
+        for gen in (telugu_number, hindi_number):
+            try:
+                words = gen(n)
+            except Exception:
+                words = ""
+            if words:
+                forms.append(words)
+                parts = words.split()
+                if parts[-1].endswith("ు"):  # plural -> oblique stem before a noun
+                    forms.append(" ".join(parts[:-1] + [parts[-1][:-1]]))
+    except Exception:
+        pass
+    return any(f and f in message for f in forms)
+
+
 def ungrounded_numbers(answer: str, allowed: set[str]) -> list[str]:
     bad = []
     for n in numbers_in(answer):
@@ -221,7 +282,9 @@ def ungrounded_numbers(answer: str, allowed: set[str]) -> list[str]:
 # "passages" or P1..P5). The POLICY prompt forbids them; sanitize_answer() is the deterministic last line of defence and
 # leaked_terms() the check. LEAK_CASED/LEAK_WORDS match scripts/policy/eval_saral_deepeval.py, plus Hindi/Telugu forms.
 LEAK_CASED = re.compile(r"\b(OCR|ZEN|RAG|LLM|P[1-5])\b")
-LEAK_WORDS = re.compile(r"\b(bureau|chunks?|passages?|retriev\w*|embedding\w*|system prompt)\b|पैसेज\w*|పాసేజ్\w*", re.I)
+LEAK_WORDS = re.compile(r"\b(bureau|chunks?|passages?|retriev\w*|embedding\w*|system prompt|"
+                        r"monthly_obligations|monthly_income|loan_amount|repayment_periods|employment_months|"
+                        r"credit_score_origin|record_id|policy_id|record_json|custom_\w+)\b|पैसेज\w*|పాసేజ్\w*", re.I)
 _LBL = r"P[1-5]"
 _LBL_LIST = rf"{_LBL}(?:\s*(?:,|/|&|and|और|మరియు)\s*{_LBL})*"
 _PASS = r"(?:the\s+)?(?:provided\s+|given\s+|above\s+|available\s+|retrieved\s+|source\s+)?(?:passages?|chunks?)"
@@ -321,7 +384,9 @@ def sanitize_answer(text: str, locale: str = "en") -> str:
 # A deterministic last check on every generated borrower answer. Any hit forces a rewrite, then the template fallback.
 _OUT_CODE = re.compile(r"\b[A-Z]{2,}(?:_[A-Z0-9]{2,})+\b")                    # MIN_CREDIT_SCORE, DQ_BUREAU_NO_HIT, ...
 _OUT_RULE = re.compile(r"\b(?:PL|DQ|BFL|RBI)-[A-Z]*-?\d{2,3}\b|\bPL-\d{3}\b")  # PL-047, BFL-PL-OVERVIEW#017-style ids
-_OUT_MACHINE = re.compile(r"\b(?:ZEN|RAG|LLM|JDM|OCR)\b|\bsynthetic-v\d\b|\bpolicy[_ ]version\b", re.I)
+_OUT_MACHINE = re.compile(r"\b(?:ZEN|RAG|LLM|JDM|OCR)\b|\bsynthetic-v\d\b|\bpolicy[_ ]version\b|"
+                          r"\b(?:monthly_obligations|monthly_income|loan_amount|repayment_periods|employment_months|"
+                          r"credit_score_origin|record_id|policy_id|record_json|custom_\w+)\b", re.I)
 _OUT_HIDDEN = re.compile(
     r"\b(settle(?:d|ment)s?|write-?offs?|written[- ]off|fraud\w*|black-?list\w*|negative[- ]list|duplicate\s+(?:application|pan|"
     r"identity)|tamper\w*|forg(?:ed|ery)|signature\s+(?:mismatch|did\s+not\s+match|didn'?t\s+match|failed))\b|"

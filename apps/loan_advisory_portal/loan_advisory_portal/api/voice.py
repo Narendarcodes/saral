@@ -39,7 +39,9 @@ TERMINAL = ("Ended", "Expired")
 # A SIP participant identity can embed the caller's number (LiveKit's default is `sip_<number>`),
 # so it is only ever compared and hashed here: never stored, returned or logged.
 PHONE_FLAG = "voice_phone_assertions"
-RECORD_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-]{0,139}$")
+# Frappe autonames can append a series suffix with spaces ("CUS-TEST-002 - 1"), so internal spaces are
+# allowed; the id still cannot start with one, end with whitespace, or hold two in a row.
+RECORD_ID = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9._\- ]{0,138}[A-Za-z0-9._\-])?$")
 LIVEKIT_NAME = re.compile(r"^[A-Za-z0-9_+][A-Za-z0-9_.:@+\-]{0,127}$")
 VERIFIED_FACTORS = ("application",)  # call flow v2: last 4 of the loan application number only
 INACTIVE_PROFILE = ("Suspended", "Closed")

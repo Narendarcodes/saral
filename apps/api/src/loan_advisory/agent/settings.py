@@ -52,8 +52,12 @@ class AgentSettings:
     intent_model: str = ""
     intent_fallback_model: str = "antigravity/gemini-3.5-flash-lite"  # = intent_llm.DEFAULT_INTENT_FALLBACK_MODEL
     intent_groq_backup: str = "openai/gpt-oss-20b"  # = intent_llm.DEFAULT_GROQ_BACKUP_MODEL
+    llm_classifier_enabled: bool = True  # AGENT_LLM_CLASSIFIER_ENABLED=0: no classifier call, rules only
 
     def __post_init__(self):
+        if isinstance(self.llm_classifier_enabled, str):
+            object.__setattr__(self, "llm_classifier_enabled",
+                               self.llm_classifier_enabled.strip().lower() not in ("", "0", "false", "off", "no"))
         if self.fast_classify not in FAST_CLASSIFY:
             raise ValueError(f"AGENT_FAST_CLASSIFY must be one of {FAST_CLASSIFY}, got {self.fast_classify!r}")
         if self.citation_mode not in CITATION_MODES:
@@ -219,7 +223,7 @@ class VoiceSettings:
     http_timeout_s: float = 40.0
     filler_after_s: float = 4.0          # say "one moment" if no guarded sentence has arrived by then
     stream: bool = True                  # use /api/chat/stream (sentence streaming) instead of /api/chat
-    min_endpointing_s: float = 0.5       # LiveKit AgentSession end-of-turn delay after VAD silence (library default 0.5)
+    min_endpointing_s: float = 0.9       # wait for the whole question; 0.5 committed turns on partial speech
     vad_min_silence_s: float = 0.55      # Silero VAD silence that ends speech (library default 0.55)
     frappe_url: str = "http://127.0.0.1:8080"   # Frappe origin the worker asks for assertions
     frappe_api_key: str = ""                    # integration account (Agent Integration role); never logged

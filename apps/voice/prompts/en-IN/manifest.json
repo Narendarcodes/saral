@@ -26,6 +26,11 @@
       "sha256": "7144e8c70ca17f2798a47d23c38ed6d07f8e3542bb6cc4ec3da19b0a74418892",
       "duration_s": 2.927
     },
+    "invalid_key": {
+      "text": "Sorry, that key is not valid here. Press nine to change the language, or zero to continue.",
+      "sha256": "9d3250c15448ca451d406a8be61737129a2105d0efad348a4081f475b46e82cc",
+      "duration_s": 5.981
+    },
     "locked": {
       "text": "I couldn't verify you, so I can't discuss account details on this call. I can connect you to a member of our team instead.",
       "sha256": "d953e0081d9e6bf270bb14318397fc65ac99fe356d3fd2e0e4eb635360dc6dc1",

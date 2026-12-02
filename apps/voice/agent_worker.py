@@ -223,6 +223,20 @@ class GraphLLM(llm.LLM):
         raise RuntimeError("generation is handled by the advisory graph in llm_node")
 
 
+def spoken_text(sentence: str) -> str:
+    """What Timbre hears: markdown emphasis never survives the trip to speech. The page
+    keeps the original answer (it renders markdown); only the synthesised text is cleaned."""
+    text = str(sentence)
+    text = re.sub(r"\*\*([^*]+)\*\*", r"\1", text)                # **bold**
+    text = re.sub(r"(?<!\w)\*([^*]+)\*(?!\w)", r"\1", text)        # *italic*
+    text = re.sub(r"__([^_]+)__", r"\1", text)                     # __bold__
+    text = text.replace("`", "")                                   # `code`
+    text = re.sub(r"^\s*#{1,6}\s*", "", text)                      # a leading heading marker
+    text = re.sub("[\u202f\u00a0\u2009]", " ", text)               # narrow spaces after a rupee sign
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
+
 class AdvisorAgent(Agent):
     def __init__(self, auth, locale: str, room: rtc.Room, turn: Turn, phone: PhoneCall | None = None,
                  prompts: ap.PromptStore | None = None, tone: ToneSession | None = None):
@@ -537,8 +551,9 @@ class AdvisorAgent(Agent):
         """Every chunk from llm_node is already a complete, guarded sentence: synthesize each one as soon as it
         arrives (no extra sentence buffering by the default tokenizer)."""
         tts_engine = self.session.tts
-        async for sentence in text:
-            if not sentence.strip():
+        async for raw_sentence in text:
+            sentence = spoken_text(raw_sentence)
+            if not sentence or not re.search(r"\w", sentence):
                 continue
             if self._gate_pending or self._auth_phase():  # auth phase: fixed lines are clips, never live synthesis
                 self._gate_pending = False
@@ -584,11 +599,32 @@ PREWARM_IMPORTS = ("numpy", "numpy.fft", "websockets", "websockets.asyncio.clien
                    "livekit.agents.llm.async_toolset")
 
 
+_FFT_CACHE_HOLDER = None
+
+
+def hold_resampler_cache() -> None:
+    """Make the soxr FFT-cache race impossible: the cache (livekit_ffi.dll) is initialised on a process's
+    FIRST AudioResampler creation and freed when the last one is dropped. If two audio threads create
+    the first ones at the same moment (engine start, first call), both initialise it and the DLL's
+    debug assert (LSX_FFT_BR == NULL) pops a modal dialog that kills the worker. One resampler,
+    created while single-threaded and NEVER freed, keeps the cache alive for the whole process: no
+    first-init and no re-init can ever race. Idempotent; safe to call in prewarm and in entrypoint."""
+    global _FFT_CACHE_HOLDER
+    if _FFT_CACHE_HOLDER is not None:
+        return
+    try:
+        from livekit import rtc
+        _FFT_CACHE_HOLDER = rtc.AudioResampler(input_rate=48000, output_rate=24000, num_channels=1)
+    except Exception as exc:  # never block a call over the hold
+        log.warning("resampler cache hold failed: %s", exc)
+
+
 def prewarm(proc: JobProcess):
     """Everything slow that a call would otherwise do on its event loop, done once per worker process: Silero VAD,
     the Gnani TLS context (load_default_certs blocked the loop ~0.5 s per STT socket on Windows), all prompt clips of
     the ten locales read and resampled to 24 kHz, and the lazy imports seen stalling the first call."""
     import importlib
+    hold_resampler_cache()
     proc.userdata["vad"] = silero.VAD.load(min_silence_duration=CFG.vad_min_silence_s)
     ssl_context()
     proc.userdata["prompts"] = store = shared_prompts()
@@ -608,6 +644,7 @@ def participant_route(participant, room_name: str) -> str:
 
 
 async def entrypoint(ctx: JobContext):
+    hold_resampler_cache()  # every job process holds its own cache before audio threads start
     await ctx.connect()
     participant = await ctx.wait_for_participant()
     route = participant_route(participant, ctx.room.name)
@@ -724,4 +761,10 @@ async def phone_entrypoint(ctx: JobContext, participant: rtc.RemoteParticipant, 
 
 
 if __name__ == "__main__":
-    cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint, prewarm_fnc=prewarm, port=int(os.environ.get("VOICE_WORKER_PORT", "8081"))))
+    # A spawned job process re-runs prewarm (140 audio clips) plus its own imports; on Windows that
+    # takes long enough to trip the pool's default initialize timeout, the pool then gives up and the
+    # worker later exits mid-shift. Allow a generous ceiling — it is a bound, not a delay.
+    cli.run_app(WorkerOptions(
+        entrypoint_fnc=entrypoint, prewarm_fnc=prewarm, port=int(os.environ.get("VOICE_WORKER_PORT", "8081")),
+        initialize_process_timeout=float(os.environ.get("VOICE_WORKER_PROC_INIT_S", "60")),
+    ))

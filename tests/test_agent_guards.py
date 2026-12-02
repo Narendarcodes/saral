@@ -210,3 +210,27 @@ def test_redis_budget_is_shared_across_workers():
     other, _ = worker_b.hit("agent-turn:bob", 60)
     assert (first, second, other) == (1, 2, 1)
     assert ttl > 0
+
+
+# ------------------------------------------------------------- spoken amounts the caller said
+@pytest.mark.parametrize("message,number", [
+    ("నా EMI పది వేలు అయితే ఏం జరుగుతుంది?", "10000"),
+    ("EMI పది వేల రూపాయలు అయితే", "10000"),        # oblique stem before a noun
+    ("दस हज़ार तक कर दूँ तो", "10000"),
+    ("ten thousand rupees if my EMI", "10000"),
+    ("పదిహేను వేలు", "15000"),
+    ("మూడు లక్షలు loan", "300000"),
+])
+def test_a_digitized_spoken_amount_is_the_customers_own_figure(message, number):
+    """The voice model writes digits for what the caller SPOKE as words; that transcription is grounded."""
+    from loan_advisory.agent import guards as G
+
+    assert G.customer_said_amount(message, number)
+
+
+def test_a_number_the_caller_never_said_stays_ungrounded():
+    from loan_advisory.agent import guards as G
+
+    assert not G.customer_said_amount("what if my income increases", "10000")
+    assert not G.customer_said_amount("", "10000")
+    assert not G.customer_said_amount("పది వేలు", "not-a-number")

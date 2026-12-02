@@ -119,11 +119,13 @@ class BorrowerAccessTest(FrappeTestCase):
 			with self.assertRaises(NotFound):
 				session.select_application(foreign["name"])
 
-	def test_submit_requires_a_document(self):
+	def test_submit_succeeds_without_documents(self):
+		# Documents are optional: a draft can be submitted with none attached.
 		with as_user(self.user.name):
 			created = make_application(self.profile.customer)
-			with self.assertRaises(Conflict):
-				applications.submit_application(created["name"])
+			result = applications.submit_application(created["name"])
+		self.assertEqual(result["lifecycle"], "SUBMITTED")
+		self.assertTrue(result["submitted_at"])
 
 	def test_submit_sets_lifecycle_and_submits(self):
 		with as_user(self.user.name):

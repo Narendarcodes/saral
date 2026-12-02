@@ -5,6 +5,10 @@
 # before raising the pin.
 livekit-agents[silero,gnani]~=1.8.11
 livekit-plugins-gnani==1.8.11
+# livekit's own pin inside agents 1.8.11 is ==1.2.0; override it. 1.2.0's livekit_ffi.dll ships a
+# soxr build with debug asserts still compiled in (LSX_FFT_BR == NULL, fft4g_cache.h): the assertion
+# pops a Visual C++ dialog mid-call on Windows and freezes the worker process until dismissed.
+livekit==1.2.2
 aiohttp>=3.9
 # One TLS context per worker from certifi's CA bundle (gnani_speech.ssl_context): building a context per STT socket
 # from the Windows store stalled the event loop ~0.5 s each.

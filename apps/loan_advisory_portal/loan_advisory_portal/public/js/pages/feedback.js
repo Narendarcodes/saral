@@ -15,7 +15,7 @@
 		var host = document.getElementById("history");
 		if (!items.length) {
 			host.innerHTML =
-				'<div class="empty empty--compact"><img class="empty__art" src="/assets/loan_advisory_portal/illustrations/feedback-sent.svg" alt="" width="180" height="135">' +
+				'<div class="empty empty--compact">' +
 				'<p class="small muted">Nothing yet. Feedback you send appears here.</p></div>';
 			return;
 		}

@@ -18,7 +18,11 @@ CSP = "; ".join(
 		"img-src 'self' data: blob:",
 		"font-src 'self' data:",
 		"media-src 'self' blob:",
-		"connect-src 'self' https: wss:",
+		# ws:/http: to localhost only: the voice media plane (LiveKit server) runs on the
+		# borrower's own machine when the call is served from a local deployment, and the
+		# LiveKit client reaches it over ws://localhost:7880 plus an http:// validate probe.
+		# Remote plain ws:/http: stays blocked.
+		"connect-src 'self' https: wss: ws://localhost:* http://localhost:* ws://127.0.0.1:* http://127.0.0.1:*",
 		"frame-src 'self'",
 		"worker-src 'self' blob:",
 		"frame-ancestors 'self'",

@@ -13,13 +13,12 @@ A phone call arrives through LiveKit SIP. The caller ID (the SIP from-number, pa
     wrong digits:                                               "That didn't match. Please try again."  (no read-back)
     three mismatches lock verification for the rest of the call.
 
-`9` changes language only while the greeting plays and for LANGUAGE_WINDOW_S after it; once the enter-digits prompt
-has started, 9 is an ordinary digit (a last-4 can start with 9). `0` during the greeting (or its window) or the menu
-continues in the current language at once: it cuts the prompt that is playing (when the worker can interrupt it) and
-goes straight on; once the enter-digits prompt has started, 0 is an ordinary digit too. In the menu `*` picks
-Punjabi. The menu plays ONCE, then waits MENU_WAIT_S for a key; with no choice the call keeps its current language
-and goes on (no replay). Keys that mean nothing at that point (`#` anywhere, `*` and other digits during the
-greeting) are dropped.
+The greeting WAITS for a choice: `9` opens the language menu, `0` continues in the current language at once (a 0
+while the prompts play cuts them short when the worker can interrupt); any other key gets the invalid-key line and
+the wait goes on; silence gets the keypad nudge once, and only after the give-up time does the call move on to the
+enter-digits prompt in the current language. Once that prompt has started, 9 and 0 are ordinary digits (a last-4 can
+start with either). In the menu `*` picks Punjabi. The menu plays ONCE, then waits MENU_WAIT_S for a key; with no
+choice the call keeps its current language and goes on (no replay). `#` anywhere means nothing and is dropped.
 
 An unknown number (or no directory) gets the same en-IN greeting with the press-9 option, then the unknown-caller line
 in whatever language the caller picked; it is never told anything about an account.
@@ -65,7 +64,7 @@ NUDGE_S = 8.0
 GIVE_UP_S = 15.0
 LANGUAGE_KEY = "9"
 CONTINUE_KEY = "0"        # greeting / menu: carry on in the current language now (a plain digit after that)
-LANGUAGE_WINDOW_S = 3.0   # after the greeting, how long a 9 still opens the language menu
+LANGUAGE_WINDOW_S = 3.0   # unused by the greeting (it waits for the choice); kept for older callers
 MENU_WAIT_S = 6.0         # after the menu has played (once), how long it waits for a key before keeping the language
 MASK = "*" * DIGITS
 
@@ -246,7 +245,8 @@ class KeypadCall:
                  interrupt: Interrupt | None = None):
         self._speak, self._on_language, self._interrupt = speak, on_language, interrupt
         self.language = valid_language(language)
-        self.nudge_s, self.give_up_s, self.window_s, self.menu_wait_s = nudge_s, give_up_s, window_s, menu_wait_s
+        self.nudge_s, self.give_up_s, self.menu_wait_s = nudge_s, give_up_s, menu_wait_s
+        self.window_s = window_s  # kept for callers that still pass it; the greeting now waits for the choice
         self._keys: asyncio.Queue[str] = asyncio.Queue()
         self._running = asyncio.Lock()
         self.greeted = False
@@ -305,10 +305,12 @@ class KeypadCall:
 
     async def _speak_listening(self, key: str, wanted: Callable[[str], bool]) -> str | None:
         """Play prompt `key` while listening to the keypad. The first key for which `wanted` is true stops the prompt
-        (through the worker's `interrupt`, when given) and is returned; any other key is dropped. None when the prompt
-        played to its end without a wanted key."""
+        (through the worker's `interrupt`, when given) and is returned; a key that means nothing here is never
+        dropped: it is held while the prompt plays and put back when it ends, so the caller's loop can acknowledge
+        it (the invalid-key line). None when the prompt played to its end without a wanted key."""
         self.step += 1
         speech = asyncio.ensure_future(self._speak(key))
+        strays: list[str] = []
         try:
             while True:
                 getter = asyncio.ensure_future(self._keys.get())
@@ -323,6 +325,7 @@ class KeypadCall:
                                 log.warning("could not cut the prompt short")
                         await speech
                         return pressed
+                    strays.append(pressed)  # not wanted here: hold it, the caller's loop answers it
                     if not speech.done():
                         continue
                 else:
@@ -330,6 +333,8 @@ class KeypadCall:
                 await speech  # re-raises a failure of the prompt itself
                 return None
         finally:
+            for stray in strays:  # hand the stray keys back; nothing is dropped silently
+                self._keys.put_nowait(stray)
             if not speech.done():
                 speech.cancel()
 
@@ -344,6 +349,9 @@ class KeypadCall:
         loop = asyncio.get_running_loop()
         deadline = loop.time() + self.menu_wait_s
         while key is None or not wanted(key):
+            if key is not None:  # a key that means nothing here: say so, then listen afresh
+                await self._speak("invalid_key")
+                deadline = loop.time() + self.menu_wait_s
             key = await self._key_within(deadline - loop.time())
             if key is None:
                 log.info("language menu: no choice; keeping %s", self.language)
@@ -354,9 +362,10 @@ class KeypadCall:
         self._set_language(LANGUAGE_BY_KEY[key])
 
     async def _greet(self) -> None:
-        """The opening line plus "to continue in <language>, press zero", once per call. A 9 keyed during them or within `window_s` after it opens the menu; a `0`
-        goes straight on in the current language (cutting the greeting short); any other early key is dropped (the
-        enter-digits prompt has not been played yet)."""
+        """The opening line plus "to continue in <language>, press zero", once per call — then WAIT for the choice:
+        a 9 keyed during the prompts or after them opens the menu; a `0` goes straight on in the current language
+        (cutting the prompts short); any other key gets the invalid-key line and the wait continues (nudge on
+        silence, once); only after the give-up time with no key at all does the call move on to digit entry."""
         if self.greeted:
             return
         self.greeted = True
@@ -365,11 +374,14 @@ class KeypadCall:
         key = await self._speak_listening("greeting", wanted)
         if key is None:  # "To continue in <current language>, press zero." right after the press-9 offer
             key = await self._speak_listening("continue", wanted)
-        loop = asyncio.get_running_loop()
-        deadline = loop.time() + self.window_s
+        self.step += 1  # the waiting stage: one nudge of its own, however many stray keys arrive
         while key not in (LANGUAGE_KEY, CONTINUE_KEY):
-            key = await self._key_within(deadline - loop.time())
-            if key is None:
+            if key is not None:  # a key that means nothing here: say so, then keep listening
+                await self._speak("invalid_key")
+            try:
+                key = await self._next_key()
+            except _NoKeypress:  # nothing at all was keyed: go on to digit entry rather than end the call
+                log.info("greeting: no key at all; keeping %s", self.language)
                 return
         if key == LANGUAGE_KEY:
             await self._language_menu()

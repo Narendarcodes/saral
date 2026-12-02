@@ -484,19 +484,20 @@ export function ChatPanel({
         <div ref={endRef} className="log__end" aria-hidden="true" />
       </div>
       <div className="composer">
-        <div className="composer__tools">
-          <button
-            type="button"
-            className="chip chip--alt"
-            aria-expanded={whatIfOpen}
-            disabled={disabled}
-            onClick={() => setWhatIfOpen((open) => !open)}
-          >
-            Try a what-if
-          </button>
-        </div>
-        {/* The composer is the plain floating surface; keyboard focus shows the standard focus ring. */}
+        {/* One rounded pill: the what-if control, the question and the send button sit inside it,
+            the way every messenger composer works today. Keyboard focus shows on the pill itself. */}
         <form className="row composer__form" onSubmit={submit}>
+          <div className="composer__tools">
+            <button
+              type="button"
+              className="chip chip--alt"
+              aria-expanded={whatIfOpen}
+              disabled={disabled}
+              onClick={() => setWhatIfOpen((open) => !open)}
+            >
+              Try a what-if
+            </button>
+          </div>
           <label className="sr-only" htmlFor="question">
             Your question
           </label>
@@ -510,8 +511,22 @@ export function ChatPanel({
             disabled={disabled}
             onChange={(event) => setDraft(event.target.value)}
           />
-          <button type="submit" className="btn" disabled={disabled || !draft.trim()}>
-            {busy ? "Answering…" : "Send"}
+          <button
+            type="submit"
+            className="composer__send"
+            aria-label="Send your question"
+            disabled={disabled || !draft.trim()}
+          >
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+              <path
+                d="M10 15.5V5.5M5.5 9.5 10 5l4.5 4.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </button>
         </form>
         <p className="trust-line">{TRUST_LINE}</p>
